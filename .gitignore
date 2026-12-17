@@ -1,0 +1,6 @@
+__pycache__/
+.ruff_cache/
+output/
+.playwright-cli/
+*.pyc
+node_modules/

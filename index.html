@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>1b-debug · 机器人感知与控制</title>
+  <link
+    rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23076861' d='M2 3h9v34H2zm13 0h9v12h13v22H15zm9 20v6h5v-6z' fill-rule='evenodd'/%3E%3C/svg%3E"
+  />
+  <link rel="stylesheet" href="style.css" />
+  <header>
+    <a class="brand" href="./"
+      ><svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true">
+        <path
+          fill="#076861"
+          d="M2 3h9v34H2zm13 0h9v12h13v22H15zm9 20v6h5v-6z"
+          fill-rule="evenodd"
+        /></svg
+      >1b-debug</a
+    >
+    <nav>
+      <a href="#demo" data-en="Replay">交互回放</a
+      ><a href="#tracking" data-en="Results">实验结果</a
+      ><a href="#notes" data-en="Notes">算法笔记</a
+      ><a href="#projects" data-en="Projects">项目</a>
+    </nav>
+    <a id="lang" href="?lang=en">EN</a>
+  </header>
+  <main>
+    <section id="home">
+      <div>
+        <small data-en="ROBOTICS ENGINEERING  /  PERCEPTION & CONTROL"
+          >机器人工程本科　/　视觉感知 · 状态估计 · 运动控制</small
+        >
+        <h1
+          data-en="Can adaptive fusion keep tracking cars when sensors falter?"
+        >
+          传感器退化时，<br />自适应融合更稳吗？
+        </h1>
+        <p
+          data-en="I study how camera and LiDAR errors propagate into vehicle control. Adjusting measurement noise improved tracking in only 3 of 7 KITTI sequences. The gain fell short of 0.5 points. In the first disagreement, the adaptive track just missed the overlap threshold."
+        >
+          我研究相机与激光雷达误差如何传递到车辆控制。按观测质量和历史新息调整噪声后，KITTI
+          七段序列中只有三段改善，平均增益未达到预设的 0.5
+          点。首次匹配分歧中，自适应组的框恰好落在重叠率门槛下方。
+        </p>
+        <div class="actions">
+          <a class="cta" href="#demo" data-en="Open replay ↓">进入回放 ↓</a
+          ><a href="#tracking" data-en="Inspect results">逐序列结果</a
+          ><a
+            href="https://github.com/1b-debug/robust-multisensor-tracking"
+            data-en="Code & reproduction ↗"
+            >代码与复现 ↗</a
+          >
+        </div>
+      </div>
+      <aside>
+        <small data-en="KITTI  /  CAR · INTERNAL 3D HOTA"
+          >KITTI　/　车辆 · 内部三维 HOTA</small
+        >
+        <strong>+0.157 <i data-en="pts">点</i></strong>
+        <div data-en="Adaptive − fixed · 11 degradations">
+          自适应减固定 · 11 种退化
+        </div>
+        <svg
+          id="primary"
+          role="img"
+          viewBox="0 0 340 114"
+          aria-label="QI − F · KITTI"
+        ></svg>
+        <div data-en="95% block interval [−0.204, +0.436]">
+          95% 分块区间 [−0.204, +0.436]
+        </div>
+      </aside>
+    </section>
+    <section id="tracking">
+      <small data-en="KITTI  /  3,320 FRAMES · LOCAL EVALUATION"
+        >KITTI　/　3,320 帧 · 本地评测</small
+      >
+      <h2 data-en="The same rule helps in dim light and hurts at half density">
+        低照度改善，点云减半退步
+      </h2>
+      <p
+        data-en="F fixes observation noise. Q uses quality, I uses past innovations, QI combines both. Higher Car 3D HOTA is better. Average the 11 paired changes within each sequence, then weight sequences equally. The 95% interval uses 10,000 resamples of five geographic blocks. Individual conditions are exploratory."
+      >
+        F 固定观测噪声，Q 用质量分，I 用历史新息，QI 结合两者。车辆三维 HOTA
+        越高越好。每段先取 11 种退化的平均差，再对序列等权平均。95% 区间来自 5
+        个地理块的 10,000 次重采样。单项结果仅供探索。
+      </p>
+      <div id="trialTools"></div>
+      <div id="trialTable"></div>
+      <article>
+        <b data-en="0010 · Frame 2 · First difference under joint degradation"
+          >0010 · 第 2 帧 · 联合退化下首次分歧</b
+        >
+        <p
+          data-en="Both filters accepted the same observation for track 1. QI scaled measurement covariance by 2.244. Its 3D IoU was 0.246 versus 0.278 for F. Only F passed the 0.25 diagnostic cutoff for the same car. This cutoff is separate from the HOTA threshold sweep."
+        >
+          两组都用同一观测更新轨迹 1。QI 将观测协方差放大到 2.244 倍，车辆三维
+          IoU 为 0.246，F 为 0.278。只有 F 达到该车的 0.25 诊断匹配门槛。HOTA
+          另用多个阈值计算。
+        </p>
+      </article>
+      <article>
+        <b data-en="0010 · Frames 20–39 · Both sensors offline"
+          >0010 · 第 20 至 39 帧 · 双路断流</b
+        >
+        <p
+          data-en="With a 24-frame lifetime, F24 recovered ID 2 at frame 40. F expired after 12 missing frames and matched the car as ID 12 at frame 42. Across 57 common 20-frame gaps, recoveries rose from 0 to 42. At five frames they fell from 67 to 64 of 77. This tests track lifetime alone."
+        >
+          F24 可保留轨迹 24 帧，在第 40 帧找回原 ID 2。F 只容许缺测 12 帧，到第
+          42 帧才将该车匹配到新 ID 12。20 帧断流的 57 个共同事件中，恢复数从 0
+          升至 42。5 帧断流的 77 个事件中，恢复数却从 67 降至
+          64。这里单独考查轨迹寿命。
+        </p>
+      </article>
+      <div class="actions">
+        <a href="data/paired.json" data-en="Sequence scores & hashes ↗"
+          >序列分数和摘要 ↗</a
+        >
+        <a
+          href="https://github.com/1b-debug/robust-multisensor-tracking/blob/f60baff7aeffbafc3cfc023e30a395694d94c87e/docs/tracking-v1.md"
+          data-en="Frozen protocol ↗"
+          >冻结协议 ↗</a
+        >
+        <a href="#results" data-en="Closed-loop report ↓">闭环报告 ↓</a>
+      </div>
+    </section>
+    <section id="demo">
+      <small data-en="01  /  CLOSED LOOP  ·  PRECOMPUTED BOX SIMULATION"
+        >01　/　反馈闭环　·　框级仿真预计算回放</small
+      >
+      <h2 data-en="One clock, four views">同一时刻，四个视角</h2>
+      <div class="cases">
+        <button data-case="impact" data-en="Ideal sensing · collision">
+          理想感知下碰撞</button
+        ><button data-case="gain" data-en="Mean vs. local gain">单次改善</button
+        ><button data-case="recovery" data-en="LiDAR recovery · loss">
+          雷达恢复与负收益
+        </button>
+      </div>
+      <div id="controls"></div>
+      <div id="transport"></div>
+      <div id="status" role="status"></div>
+      <div id="stage"></div>
+      <div id="meta"></div>
+      <p
+        class="caption"
+        data-en="Auto follows the planner's track, then a confirmed track, then the first available ID. Only one actor is scripted. Lost tracks can drift. Quality scores are simulated. The gray curve includes future clearances for playback only."
+      >
+        自动模式依次选规划器使用的目标、已确认轨迹、首个可用编号。场景仅有一辆目标车，丢失轨迹可能漂移。质量分由仿真生成。灰色曲线含后续间距，仅供回放参考。
+      </p>
+      <p
+        class="caption"
+        data-en="Geometric reconstruction from a simulated box model. No recorded images or LiDAR returns. Numbers on tracks are local IDs. One scripted car links the runs, whose ego motions diverge. Use ← → to step or Space to play."
+      >
+        框级仿真的几何重建，不含实拍画面或激光回波。轨迹编号只在各自运行内有效。跨方法对齐的是同一辆脚本车，自车运动会随控制而分化。方向键逐帧，空格播放。
+      </p>
+      <noscript>请启用 JavaScript 播放。Enable JavaScript for replay.</noscript>
+    </section>
+    <section id="results">
+      <video
+        controls
+        playsinline
+        preload="none"
+        poster="contact.png"
+        src="replay.mp4"
+        aria-label="仿真回放 / Simulation replay"
+      ></video>
+      <p
+        class="caption"
+        data-en="Three scenarios at half speed · bilingual captions · 23 s. Blue marks ego, green the tracked car, amber the planned path."
+      >
+        三段案例半速播放，双语字幕，约 23
+        秒。蓝色表示自车，绿色表示跟踪目标，橙色表示规划路径。
+      </p>
+      <div class="actions">
+        <a href="replay.mp4" data-en="Play video ↗">直接播放 ↗</a
+        ><a href="contact.png" data-en="Inspect contact frame ↗"
+          >查看碰撞静帧 ↗</a
+        >
+      </div>
+      <small data-en="02  /  EXPERIMENT REPORT">02　/　实验报告</small>
+      <aside id="clearance">
+        <small data-en="H4  /  MEAN Δ MINIMUM CLEARANCE"
+          >H4　/　最小间距平均变化</small
+        >
+        <strong>+0.0033 <i>m</i></strong>
+        <svg
+          id="dots"
+          viewBox="0 0 340 92"
+          role="img"
+          aria-label="QI − F (m)"
+        ></svg>
+        <div data-en="18 degraded pairs · QI − F · Below the +0.25 m threshold">
+          18 组退化配对 · QI 减 F · 未达 +0.25 米门槛
+        </div>
+      </aside>
+      <a class="code" data-en="Simulation protocol ↗">仿真协议 ↗</a>
+      <h2 data-en="Perfect sensing still led to contact">
+        感知无误，为什么还会碰撞？
+      </h2>
+      <p
+        data-en="In the first failed run, merge-101-O-normal, the controller requested −6 m/s² at 3.1 s. Ego was still moving at 4.85 m/s as rectangles overlapped. Exact present state cannot guarantee that a one-second prediction and this braking policy avoid contact. This observation does not isolate one cause."
+      >
+        按协议顺序，首个失败是 merge-101-O-normal。3.1 秒时控制器要求以 6 m/s²
+        减速，自车仍以 4.85 m/s
+        行驶，车身矩形已经重叠。即使当前状态精确，一秒预测与这套制动策略仍无法保证避免碰撞。该案例不能单独确定原因。
+      </p>
+      <p
+        data-en="At 10 Hz, take each run’s minimum signed separating-axis clearance. Subtract F from QI within the same script, seed and condition, then average. Six nominal pairs gained 0.169 m. Both F and QI completed all 24 runs each. Three ideal-sensing merge failures repeat one deterministic event. No road-safety or significance claim."
+      >
+        每 0.1
+        秒计算两车矩形的有符号分离轴间距，取全程最小值。在相同场景、种子与条件下用
+        QI 减 F，再求平均。6 组正常配对改善 0.169 米。F 与 QI 分别完成全部 24
+        次运行。理想感知下的三次汇入失败是同一确定性事件的重复。无法推断道路安全性或统计显著性。
+      </p>
+      <details>
+        <summary data-en="Inspect all 24 pairs (m)">
+          查看 24 组配对（米）
+        </summary>
+        <div id="pairs"></div>
+      </details>
+      <p
+        class="caption"
+        data-en="Exploratory links use the first brake/101 joint and outage runs. Simulated joint noise also lowers quality scores, potentially favoring QI."
+      >
+        改善和恢复快捷入口取首个制动场景、种子 101
+        的联合退化与雷达中断，属于探索性示例。联合退化时人为降低评分，可能有利于
+        QI。
+      </p>
+    </section>
+    <section id="counts">
+      <small data-en="KITTI  /  DEVELOPMENT 0000"
+        >KITTI　/　开发序列 0000</small
+      >
+      <h2 data-en="How many candidates survive?">退化后还剩多少候选？</h2>
+      <p
+        data-en="Offline counts from real stereo and LiDAR. Darkening multiplies both images by 0.25. Thinning keeps points independently with probability 0.25. Each change precedes detection. Candidate counts include false alarms and cannot establish accuracy."
+      >
+        真实双目与雷达离线统计。在检测前把左右图像亮度乘以 0.25，或以 0.25
+        概率保留每个雷达点。候选包含误报，数量不能衡量精度。
+      </p>
+      <div id="countTools"></div>
+      <div id="countCharts"></div>
+      <a href="data/counts.json" data-en="Counts & source hashes ↗"
+        >计数与来源摘要 ↗</a
+      >
+      ·
+      <a href="https://www.cvlibs.net/datasets/kitti/eval_tracking.php"
+        >KITTI Tracking ↗</a
+      >
+    </section>
+    <section id="notes">
+      <small data-en="03  /  METHOD NOTES">03　/　算法笔记</small>
+      <h2 data-en="How much should a measurement count?">一次观测有多可信？</h2>
+      <article>
+        <b>ν = z − Hx⁻　·　S = HP⁻Hᵀ + R</b>
+        <p
+          data-en="Innovation measures prediction error in observation space. Its squared normalized magnitude νᵀS⁻¹ν depends on both state and measurement uncertainty. The filter solves a linear system. A bad motion model can also inflate this statistic."
+        >
+          新息是观测空间内的预测偏差。归一化新息平方 νᵀS⁻¹ν
+          同时受状态和测量不确定性影响，代码通过解线性方程计算。运动模型失准也会增大这个统计量。
+        </p>
+      </article>
+      <article>
+        <b>R′ = R · clip(q i, 0.5, 8)</b>
+        <p
+          data-en="F keeps R fixed. QI uses q = 1 + 3(1 − quality)² and a regularized mean i of recent accepted normalized innovations per sensor. Current residuals update only later scales. A larger R reduces trust in the observation."
+        >
+          F 固定观测噪声。QI 用 q = 1 + 3(1 − 质量分)²
+          和各传感器近期已接受新息的正则化统计量 i 调整
+          R。当前残差只用于后续缩放。R 增大时，滤波器降低对该观测的信任。
+        </p>
+      </article>
+    </section>
+    <section id="projects">
+      <small data-en="04  /  PROJECTS & CONTACT">04　/　项目与联系</small>
+      <h2 data-en="From detections to control">从检测到控制</h2>
+      <div id="links"></div>
+      <footer>
+        <a href="https://github.com/1b-debug">GitHub · 1b-debug ↗</a
+        ><span data-en="Development assisted by Codex">开发由 Codex 协助</span>
+      </footer>
+    </section>
+  </main>
+  <script src="app.js" defer></script>
+  <script src="counts.js" defer></script>
+  <script src="paired.js" defer></script>
+</html>
