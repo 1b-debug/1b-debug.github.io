@@ -4,6 +4,12 @@
 
 ## 读图与边界
 
+[真实序列逐帧对照 / Paired Car predictions](https://1b-debug.github.io/?road=both20&scan=40#sequence) · [双语报告与汇报 / Reports and slides](https://1b-debug.github.io/#publications)
+
+KITTI Tracking 0010 的第 0–50 帧取自预注册案例窗口。仅导出车辆跟踪器估计，显示范围为相机右向 ±16 米、前向 0–50 米。位置按毫米舍入。各方法的历史轨迹连接各帧相机系的相对位置，不能解释为世界系运动。图中不提供原始图像、激光点、标注或位姿。
+
+The 204 frames of predictions for sequence 0010 cover the first joint disagreement and the first 20-frame dropout. Trails show relative positions in each camera frame, rounded to millimetres, within ±16 m lateral and 0–50 m forward. The tracker can create an ID before that track matches for scoring. [Export and verification](tools/sequence.py) uses the original compressed track digests. Source data © KITTI authors, [CC BY-NC-SA 3.0](https://www.cvlibs.net/datasets/kitti/). No original sensor records or annotations included.
+
 首屏显示 [KITTI 正式对照](data/paired.json)。按[冻结协议](https://github.com/1b-debug/robust-multisensor-tracking/blob/f60baff7aeffbafc3cfc023e30a395694d94c87e/docs/tracking-v1.md)计算车辆内部三维 HOTA。11 项退化下 QI−F 为 +0.157 点，5 个地理块的 95% 重采样区间为 [−0.204, +0.436]，7 个序列中 3 个改善。对 0010，联合退化下首次诊断分歧在帧 2，双路中断 20 帧的首个共同恢复样例从帧 20 开始，按序列、帧、目标排序。查验用旗舰仓库的结果表与协议，页面只公开统计量、来源摘要和跟踪器输出编号。
 
 H4 是两类运动脚本上的闭环框级仿真。每个场景三个种子，O 只跑正常条件，V、F、QI 分别覆盖正常、联合退化、雷达中断、双路遮挡。共 78 条轨迹。页面按需加载并检查 SHA-256，浏览器只重绘，不运行网络或改变模型。蓝色为自车，灰色为脚本车，绿色为估计与恒速预测，橙色为规划。相机图把脚本车简化为投影矩形，显示已记录的框。雷达图显示以观测中心为原点的三维框八个顶点。没有模拟原始点数。SVG 视图无需 WebGL。

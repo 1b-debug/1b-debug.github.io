@@ -1,6 +1,12 @@
 * {
   box-sizing: border-box;
 }
+#realControls[hidden] { display: none; }
+#realSeek { flex: 1; min-width: 95px; accent-color: #076861; }
+#realPlots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+#realPlots svg { display: block; background: #10232d; border-radius: 10px; width: 100%; }
+#realPlots div { font: 14px/1.6 monospace; padding-top: 6px; }
+@media(max-width: 560px) { #realPlots div { font-size: 12px; } }
 #countTools {
   display: flex;
   flex-wrap: wrap;

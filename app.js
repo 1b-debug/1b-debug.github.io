@@ -157,6 +157,7 @@ const cases = {
 };
 function sync() {
   const q = new URLSearchParams({ lang: en ? "en" : "zh", frame });
+  for (const k of ["road", "scan"]) if (p.has(k)) q.set(k, p.get(k));
   if ($("trial")) q.set("trial", $("trial").value);
   else if (p.has("trial")) q.set("trial", p.get("trial"));
   if ($("mode")) {

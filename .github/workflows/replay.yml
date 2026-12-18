@@ -16,3 +16,4 @@ jobs:
       - run: node --check app.js
       - run: node --check paired.js
       - run: node --check counts.js
+      - run: node --check sequence.js

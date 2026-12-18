@@ -18,7 +18,15 @@ expected = {
     if method != "O" or condition == "normal"
 }
 assert len(expected) == 78 and set(clips) == expected
-assert {p.stem for p in data.glob("*.json")} == expected | {"index", "counts", "paired"}
+assert {p.stem for p in data.glob("*.json")} == expected | {"index", "counts", "paired", "sequence"}
+payload = (data / "sequence.json").read_bytes()
+assert hashlib.sha256(payload).hexdigest() == "25e8b38e6da23fb1f768697e4dffbd981b13b54965f5b0f008052add5f0841a2"
+real = json.loads(payload)
+assert set(real) == {"joint-F", "joint-QI", "both20-F", "both20-F24"}
+assert all(len(v["frames"]) == 51 for v in real.values())
+assert real["joint-F"]["frames"][2][0] == [1,-9.707,39.202,0]
+assert real["both20-F24"]["frames"][40][0][0] == 2
+assert real["both20-F"]["frames"][42][0][0] == 12
 paired = (data / "paired.json").read_bytes()
 assert hashlib.sha256(paired).hexdigest() in (root / "paired.js").read_text(
     encoding="utf8"

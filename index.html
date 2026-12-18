@@ -53,6 +53,7 @@
             href="https://github.com/1b-debug/robust-multisensor-tracking"
             data-en="Code & reproduction ↗"
             >代码与复现 ↗</a
+          ><a href="#publications" data-en="Papers & slides ↓">论文与汇报 ↓</a
           >
         </div>
       </div>
@@ -91,6 +92,22 @@
       </p>
       <div id="trialTools"></div>
       <div id="trialTable"></div>
+      <h3 id="sequence" data-en="Sequence 0010 · paired Car tracks">真实序列 0010 · 车辆轨迹对照</h3>
+      <p data-en="Tracker output in camera coordinates, without photographs or labels. Lines connect the last ten relative positions. Hollow circles indicate prediction without a measurement. A new ID can exist before it meets the scoring cutoff.">
+        仅显示跟踪器在相机坐标系下的输出，不含原图与标注。线段连接最近十帧的相对位置，空心圆表示缺测预测。新 ID 可能早于达到匹配门槛的时刻出现。
+      </p>
+      <div class="cases" id="realControls" hidden>
+        <select id="realMode" aria-label="KITTI">
+          <option value="joint" data-en="Joint degradation">联合退化</option>
+          <option value="both20" data-en="Two-second outage">双路断流两秒</option>
+        </select>
+        <button id="realPrev" aria-label="Previous">◀</button>
+        <input type="range" id="realSeek" min="0" max="50" value="2" aria-label="0010" />
+        <button id="realNext" aria-label="Next">▶</button>
+        <output id="realTime"></output>
+      </div>
+      <div id="realPlots"></div>
+      <p class="caption" id="realStatus" data-en="Loading predictions. The two cases below are also available in text.">正在读取预测。下方保留两个案例的文字记录。</p>
       <article>
         <b data-en="0010 · Frame 2 · First difference under joint degradation"
           >0010 · 第 2 帧 · 联合退化下首次分歧</b
@@ -276,6 +293,20 @@
         </p>
       </article>
     </section>
+    <section id="publications">
+      <small data-en="RESEARCH MATERIALS  /  2026">研究材料　/　2026</small>
+      <h2 data-en="Read the experiment">从失配案例到闭环对照</h2>
+      <p data-en="A technical report in two languages, with source tables, a reproducible figure build and a recorded failure. The control study covers only two simulated scenarios. No road safety claim is made.">
+        两版技术报告共用数据表和图表脚本。第 7 页追溯一次三维框失配，第 10 页分析并线碰撞。闭环只覆盖两类仿真场景，无法推断实车安全性。
+      </p>
+      <div class="actions">
+        <a class="cta" href="https://github.com/1b-debug/robust-multisensor-tracking/blob/0c8884e1c6b0fd96733928de879ccd101a0a3322/paper/zh.pdf" data-en="Chinese PDF ↗">中文报告 PDF ↗</a>
+        <a href="https://github.com/1b-debug/robust-multisensor-tracking/blob/0c8884e1c6b0fd96733928de879ccd101a0a3322/paper/en.pdf" data-en="English PDF ↗">英文报告 PDF ↗</a>
+        <a href="https://github.com/1b-debug/robust-multisensor-tracking/blob/0c8884e1c6b0fd96733928de879ccd101a0a3322/talk/research.pdf" data-en="Slides in Chinese ↗">汇报 PDF ↗</a>
+        <a href="https://github.com/1b-debug/robust-multisensor-tracking/blob/0c8884e1c6b0fd96733928de879ccd101a0a3322/talk/research.pptx" data-en="PPTX with notes ↗">带备注 PPTX ↗</a>
+        <a href="https://github.com/1b-debug/robust-multisensor-tracking/blob/0c8884e1c6b0fd96733928de879ccd101a0a3322/paper/README.md" data-en="Sources & figures ↗">源码与图表 ↗</a>
+      </div>
+    </section>
     <section id="projects">
       <small data-en="04  /  PROJECTS & CONTACT">04　/　项目与联系</small>
       <h2 data-en="From detections to control">从检测到控制</h2>
@@ -289,4 +320,5 @@
   <script src="app.js" defer></script>
   <script src="counts.js" defer></script>
   <script src="paired.js" defer></script>
+  <script src="sequence.js" defer></script>
 </html>
