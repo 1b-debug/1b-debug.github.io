@@ -1,16 +1,6 @@
 "use strict";
 const $ = (id) => document.getElementById(id),
-  p = new URLSearchParams(location.search),
-  en = p.get("lang") === "en",
-  t = (zh, eng) => (en ? eng : zh);
-if (en) {
-  document.documentElement.lang = "en";
-  document.title = "1b-debug · Perception & control";
-  document
-    .querySelectorAll("[data-en]")
-    .forEach((el) => (el.textContent = el.dataset.en));
-  $("lang").textContent = "中文";
-}
+  p = new URLSearchParams(location.search);
 const base = "https://github.com/1b-debug/",
   repo = "robust-multisensor-tracking",
   mint = "#65efc5",
@@ -20,37 +10,29 @@ const base = "https://github.com/1b-debug/",
   gray = "#a2bfc9",
   grid = "#27434f";
 const projects = [
-  [repo, "多传感器融合跟踪", "Multisensor tracking"],
-  ["robotics-state-estimation", "状态估计", "State estimation"],
-  ["coco2017-scratch-detector", "从零训练目标检测器", "Detection from scratch"],
-  ["mot17-kalman-tracker", "遮挡与轨迹管理", "Occlusion and track management"],
-  [
-    "vehicle-path-tracking",
-    "路径跟踪与延迟补偿",
-    "Tracking and delay compensation",
-  ],
+  [repo,"多传感器融合跟踪"],
+  ["robotics-state-estimation","状态估计"],
+  ["vehicle-path-tracking","路径跟踪与延迟补偿"],
+  ["coco2017-scratch-detector","从零训练目标检测器"],
+  ["mot17-kalman-tracker","遮挡与轨迹管理"],
 ];
-$("links").innerHTML = projects
-  .map(
-    ([r, z, e]) =>
-      '<a href="' + base + r + '">' + t(z, e) + "<span>" + r + " ↗</span></a>",
-  )
-  .join("");
+$("links").innerHTML += projects.map(([id,title]) =>
+  '<a href="'+base+id+'">'+title+'<span>'+id+' ↗</span></a>').join("");
 const scenes = {
-    merge: t("车辆汇入", "Merge"),
-    brake: t("前车制动", "Braking"),
+    merge: "车辆汇入",
+    brake: "前车制动",
   },
   conditions = {
-    normal: t("正常", "Normal"),
-    joint: t("联合退化", "Joint noise"),
-    outage: t("雷达中断", "LiDAR outage"),
-    occlusion: t("双路遮挡", "Occlusion"),
+    normal: "正常",
+    joint: "联合退化",
+    outage: "雷达中断",
+    occlusion: "双路遮挡",
   },
   methods = {
-    O: t("O 理想", "O Oracle"),
-    V: t("V 视觉", "V Vision"),
-    F: t("F 固定", "F Fixed"),
-    QI: t("QI 自适应", "QI Adaptive"),
+    O: "O 理想",
+    V: "V 视觉",
+    F: "F 固定",
+    QI: "QI 自适应",
   };
 const opt = (obj) =>
   Object.entries(obj)
@@ -67,22 +49,22 @@ const pick = (id, label, choices) =>
 const flag = (id, label) =>
   '<label><input type="checkbox" id="' + id + '">' + label + "</label>";
 $("controls").innerHTML =
-  pick("scene", t("场景", "Scene"), scenes) +
-  pick("seed", t("种子", "Seed"), { 101: 101, 202: 202, 303: 303 }) +
-  pick("condition", t("条件", "Mode"), conditions) +
+  pick("scene", "场景", scenes) +
+  pick("seed", "种子", { 101: 101, 202: 202, 303: 303 }) +
+  pick("condition", "条件", conditions) +
   pick("a", "A", methods) +
-  pick("b", "B", { off: t("关闭", "Off"), ...methods }) +
-  flag("truth", t("真值", "Truth")) +
-  flag("trail", t("轨迹", "Trails"));
+  pick("b", "B", { off: "关闭", ...methods }) +
+  flag("truth", "真值") +
+  flag("trail", "轨迹");
 $("transport").innerHTML =
   '<button id="play"></button><button id="prev" aria-label="' +
-  t("上一帧", "Previous frame") +
+  "上一帧" +
   '">◁</button><button id="next" aria-label="' +
-  t("下一帧", "Next frame") +
+  "下一帧" +
   '">▷</button><input id="seek" aria-label="' +
-  t("帧", "Frame") +
+  "帧" +
   '" type="range" min="0" max="0"><span id="clock"></span>' +
-  pick("speed", t("速度", "Speed"), {
+  pick("speed", "速度", {
     0.25: "¼×",
     0.5: "½×",
     1: "1×",
@@ -156,7 +138,7 @@ const cases = {
   recovery: ["brake", "outage", "F", "QI", 29],
 };
 function sync() {
-  const q = new URLSearchParams({ lang: en ? "en" : "zh", frame });
+  const q = new URLSearchParams({ frame });
   for (const k of ["road", "scan"]) if (p.has(k)) q.set(k, p.get(k));
   if ($("trial")) q.set("trial", $("trial").value);
   else if (p.has("trial")) q.set("trial", p.get("trial"));
@@ -168,14 +150,11 @@ function sync() {
   for (const k of ["truth", "trail"]) q.set(k, +$(k).checked);
   clips.forEach((c, i) => q.set("id" + i, c.target));
   history.replaceState(null, "", "?" + q + location.hash);
-  q.set("lang", en ? "zh" : "en");
-  $("lang").href = "?" + q + location.hash;
 }
-$("lang").addEventListener("click", sync);
 function stop() {
   clearInterval(timer);
   timer = null;
-  $("play").textContent = t("播放", "Play");
+  $("play").textContent = "播放";
 }
 function step(n) {
   if (!clips.length) return;
@@ -188,7 +167,7 @@ function play() {
   if (timer) return stop();
   if (!clips.length) return;
   if (frame === max) step(0);
-  $("play").textContent = t("暂停", "Pause");
+  $("play").textContent = "暂停";
   timer = setInterval(() => step(frame + 1), 100 / +$("speed").value);
 }
 $("play").onclick = play;
@@ -228,7 +207,7 @@ document.querySelectorAll("[data-case]").forEach(
 );
 window.onkeydown = (e) => {
   if (
-    e.target.closest("button,input,select,a,summary") ||
+    e.target.closest("button,input,select,a,summary,canvas,video") ||
     e.altKey ||
     e.metaKey ||
     e.ctrlKey
@@ -259,7 +238,7 @@ async function load(at, initial = false) {
   clips = [];
   $("stage").replaceChildren();
   $("meta").replaceChildren();
-  $("status").textContent = t("正在加载…", "Loading…");
+  $("status").textContent = "正在加载…";
   try {
     if (!catalog) {
       catalog = await fetchData("index");
@@ -311,8 +290,8 @@ async function load(at, initial = false) {
           '<div class="board"><div class="row"><b>' +
           methods[c.method] +
           "</b>" +
-          pick("target" + i, t("跟踪", "Track"), {
-            auto: t("自动", "Auto"),
+          pick("target" + i, "跟踪", {
+            auto: "自动",
             ...Object.fromEntries(c.ids.map((id) => [id, "#" + id])),
           }) +
           '</div><div class="views">' +
@@ -329,7 +308,7 @@ async function load(at, initial = false) {
                 '"></svg>' +
                 (k === "cloud"
                   ? '<div class="toolbar"><button data-op="l">↶</button><button data-op="r">↷</button><button data-op="+">+</button><button data-op="-">−</button><button data-op="reset">' +
-                    t("复位", "Reset") +
+                    "复位" +
                     "</button></div>"
                   : "") +
                 "</div>",
@@ -380,7 +359,7 @@ async function load(at, initial = false) {
     );
     $("meta").innerHTML =
       "<details><summary>" +
-      t("数据来源与运行摘要", "Sources and run hashes") +
+      "数据来源与运行摘要" +
       "</summary>" +
       clips
         .map(
@@ -390,22 +369,19 @@ async function load(at, initial = false) {
             " · " +
             c.info.n +
             " " +
-            t("帧", "frames") +
+            "帧" +
             "<br>SHA-256 " +
             c.info.sha +
             "</p>",
         )
         .join("") +
       '<a href="data/index.json">' +
-      t("版本清单", "Manifest") +
+      "版本清单" +
       "</a></details>";
     step(at);
   } catch (err) {
     if (token === generation) {
-      $("status").textContent = t(
-        "回放不可用，请刷新或阅读下方报告。",
-        "Replay unavailable. Reload or read the report below.",
-      );
+      $("status").textContent = "回放不可用，请刷新或阅读下方报告。";
       console.error(err);
     }
   }
@@ -443,15 +419,15 @@ function camera(r, track) {
         "Car " + fixed(obs.score),
         mint,
       );
-  } else s += txt(15, 58, t("无相机观测", "No camera observation"), gold);
+  } else s += txt(15, 58, "无相机观测", gold);
   return (
     s +
-    txt(14, 22, t("01  相机 · 几何示意", "01  Camera · schematic")) +
+    txt(14, 22, "01  相机 · 几何示意") +
     txt(465, 22, track ? "ID " + track.id : "ID —", mint, "end") +
     txt(
       14,
       233,
-      t("灰色为脚本车，绿框为相机观测", "Gray actor · green camera box"),
+      "灰色为脚本车，绿框为相机观测",
       gray,
     )
   );
@@ -464,7 +440,7 @@ function cloud(r) {
     235 + zoom * 37 * (x * co - z * si),
     127 + zoom * 37 * (y * 0.87 + 0.42 * (x * si + z * co)),
   ];
-  let s = txt(14, 22, t("02  雷达 · 框几何", "02  LiDAR · box geometry"));
+  let s = txt(14, 22, "02  雷达 · 框几何");
   for (let j = -5; j <= 5; j++)
     for (const k of [-1, 1])
       s += path(
@@ -482,7 +458,7 @@ function cloud(r) {
       );
   if (!obs)
     return (
-      s + txt(240, 117, t("无雷达观测", "No LiDAR observation"), gold, "middle")
+      s + txt(240, 117, "无雷达观测", gold, "middle")
     );
   const [l, w, h] = obs.dimensions,
     pts = range(8).map((i) =>
@@ -503,7 +479,7 @@ function cloud(r) {
     txt(
       14,
       46,
-      t("8 个框顶点 · 无原始点云", "8 box corners · no raw points"),
+      "8 个框顶点 · 无原始点云",
       gray,
     ) +
     txt(14, 228, "q " + fixed(obs.quality), blue)
@@ -594,18 +570,18 @@ function bev(c, r, track) {
     txt(
       14,
       22,
-      t("03  俯视 · 前向 → 左向 ↑ (m)", "03  BEV · forward → left ↑ (m)"),
+      "03  俯视 · 前向 → 左向 ↑ (m)",
     ) +
     txt(
       465,
       22,
-      r.plan.risk ? "Risk #" + r.plan.risk.id : "Risk —",
+      r.plan.risk ? "风险 #" + r.plan.risk.id : "风险 —",
       gold,
       "end",
     ) +
-    txt(200, 50, t("自车", "Ego"), blue) +
-    txt(258, 50, t("规划", "Plan"), gold) +
-    txt(315, 50, t("估计 / 1 秒预测", "Estimate / 1 s CV"), mint)
+    txt(200, 199, "自车", blue) +
+    txt(258, 199, "规划", gold) +
+    txt(315, 199, "估计 / 1 秒预测", mint)
   );
 }
 function state(c, r, track) {
@@ -620,7 +596,7 @@ function state(c, r, track) {
     ? Math.hypot(r.actor[0] - track.x[0], r.actor[1] - track.x[1])
     : null;
   let s =
-    txt(14, 22, t("04  状态 · 间距曲线 (m)", "04  State · clearance (m)")) +
+    txt(14, 22, "04  状态 · 间距曲线 (m)") +
     txt(
       466,
       22,
@@ -638,7 +614,7 @@ function state(c, r, track) {
     dot(point(r.separation, frame), gold, 4);
   const v = track?.variance;
   s +=
-    txt(14, 49, t("平面误差 ", "XY error ") + fixed(error) + " m", mint) +
+    txt(14, 49, "平面误差 " + fixed(error) + " m", mint) +
     txt(
       465,
       49,
@@ -654,11 +630,11 @@ function state(c, r, track) {
     s +
     txt(30, 188, "0 s", gray) +
     txt(462, 188, fixed(c.rows.at(-1).t, 1) + " s", gray, "end") +
-    txt(14, 213, t("自车 ", "Ego ") + fixed(r.ego[3]) + " m/s", blue) +
+    txt(14, 213, "自车 " + fixed(r.ego[3]) + " m/s", blue) +
     txt(
       465,
       213,
-      t("目标车速 ", "Command ") + fixed(r.plan.speed) + " m/s",
+      "目标车速 " + fixed(r.plan.speed) + " m/s",
       gold,
       "end",
     ) +
@@ -666,7 +642,7 @@ function state(c, r, track) {
     txt(
       465,
       236,
-      t("加速度指令 ", "Accel cmd ") + fixed(r.plan.accel) + " m/s²",
+      "加速度指令 " + fixed(r.plan.accel) + " m/s²",
       white,
       "end",
     )
@@ -677,10 +653,10 @@ function draw() {
     "#" + frame + " / " + max + " · " + fixed(frame / 10, 1) + " s";
   $("seek").value = frame;
   const label = {
-    joint: t("1.0–4.0 秒联合噪声与丢包", "1.0–4.0 s joint noise and losses"),
-    outage: t("1.4–2.9 秒雷达中断", "1.4–2.9 s LiDAR outage"),
-    occlusion: t("1.4–2.4 秒双路遮挡", "1.4–2.4 s full occlusion"),
-    normal: t("正常条件", "Nominal"),
+    joint: "1.0–4.0 秒联合噪声与丢包",
+    outage: "1.4–2.9 秒雷达中断",
+    occlusion: "1.4–2.4 秒双路遮挡",
+    normal: "正常条件",
   };
   $("status").textContent =
     label[$("condition").value] +
@@ -693,7 +669,7 @@ function draw() {
       missing = txt(
         240,
         120,
-        t("已结束 · 无此帧", "Ended · no frame"),
+        "已结束 · 无此帧",
         gray,
         "middle",
       );
@@ -716,32 +692,32 @@ function draw() {
     const q = (s) => fixed(r.obs.find((o) => o.sensor === s)?.quality);
     $("stats" + i).textContent =
       (r
-        ? t("当前帧 ", "Now ") +
+        ? "当前帧 " +
           (track
             ? "#" +
               track.id +
               " · " +
-              track.state +
+              ({confirmed:"已确认",tentative:"待确认",lost:"丢失",oracle:"理想"}[track.state] || track.state) +
               " · " +
               (c.method === "O"
-                ? t("精确状态", "exact")
-                : t("关联 ", "links ") + track.links.length)
-            : t("无对应轨迹", "No track")) +
+                ? "精确状态"
+                : "关联 " + track.links.length)
+            : "无对应轨迹") +
           " · q(C/L) " +
           q("camera") +
           " / " +
           q("lidar") +
           " · " +
-          t("累计最小 ", "Min so far ") +
+          "累计最小 " +
           fixed(
             Math.min(...c.rows.slice(0, frame + 1).map((v) => v.separation)),
           ) +
           " m · "
         : "") +
-      t("全程最小 ", "Run min ") +
+      "全程最小 " +
       fixed(c.info.min_separation) +
       " m" +
-      (c.info.collision ? t(" · 碰撞", " · collision") : "");
+      (c.info.collision ? " · 碰撞" : "");
   });
 }
 function report() {
@@ -793,7 +769,7 @@ function report() {
       .join("");
   $("pairs").innerHTML =
     "<table><tr><th>" +
-    t("场景", "Scene") +
+    "场景" +
     "</th><th>F</th><th>QI</th><th>Δ</th></tr>" +
     rows
       .map(

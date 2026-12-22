@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>机器人在线实验室 · 1b-debug</title>
+    <link rel="stylesheet" href="lab.css" />
+  </head>
+  <body>
+    <header>
+      <a href="../index.html"><b>1b-debug</b>　/　机器人科研平台</a
+      ><span>浏览器本地计算</span>
+    </header>
+    <main>
+      <h1>机器人在线实验室</h1>
+      <p>
+        调整参数，观察算法的选择。八组教学算例均使用合成数据，不代表正式实验或
+        ROS 实时性能。
+      </p>
+      <nav aria-label="选择实验"></nav>
+      <section>
+        <div class="top">
+          <h2></h2>
+          <button id="reset">↺ 重置实验</button>
+        </div>
+        <p id="question"></p>
+        <div class="workspace">
+          <div class="view">
+            <canvas width="1200" height="720" aria-label="实验计算图"></canvas>
+            <ul></ul>
+          </div>
+          <div class="panel">
+            <div id="controls"></div>
+            <div id="metrics" aria-live="polite"></div>
+            <p id="warning" role="alert"></p>
+          </div>
+        </div>
+        <aside>
+          <b>模型与限制</b>
+          <p id="note"></p>
+        </aside>
+      </section>
+      <noscript>请启用 JavaScript 进行本地数值计算。</noscript>
+    </main>
+    <script src="core.js"></script>
+    <script src="estimation.js"></script>
+    <script src="planning.js"></script>
+    <script src="sensing.js"></script>
+    <script src="ui.js"></script>
+  </body>
+</html>

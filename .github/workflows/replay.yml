@@ -1,10 +1,12 @@
-name: Replay integrity
+name: 轨迹回放与交互实验复核
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
   static:
     runs-on: windows-latest
+    env:
+      PYTHONUTF8: "1"
     steps:
       - uses: actions/checkout@v4
         with:
@@ -17,3 +19,6 @@ jobs:
       - run: node --check paired.js
       - run: node --check counts.js
       - run: node --check sequence.js
+      - run: node --check navigation.js
+      - run: node --check scene.js
+      - run: node lab/numeric.test.cjs

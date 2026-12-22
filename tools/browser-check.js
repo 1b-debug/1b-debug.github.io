@@ -59,15 +59,7 @@ async (page) => {
   await page.evaluate(() => document.activeElement.blur());
   await page.keyboard.press("ArrowRight");
   ensure((await page.textContent("#clock")).startsWith("#31 "), "keyboard");
-  await page.click("#lang");
-  await ready();
-  await page.locator("#home").screenshot({path:"output/playwright/en-home.png"});
-  ensure(
-    (await page.textContent("#clock")).startsWith("#31 ") &&
-      (await page.getAttribute("html", "lang")) === "en",
-    "language",
-  );
-  await page.goBack();
+  await page.reload();
   await ready();
   await page.waitForSelector("#trial");
   ensure(await change() === "-1.364", "trial after back");
@@ -133,7 +125,7 @@ async (page) => {
   ensure((await page.textContent("#clock")).startsWith("#29 ") && await change() === "+1.003", "deep link");
   ensure(await page.locator("#stage svg").count() === 8, "no WebGL");
   await page.waitForFunction(() => Math.abs(document.querySelector("#demo").getBoundingClientRect().top) < 40);
-  await snap("en-mobile");
+  await snap("zh-mobile");
   await page.selectOption("#target0", {index:1});
   await page.click("#trail");
   await page.click("#truth");
@@ -141,6 +133,6 @@ async (page) => {
   await page.route("**/data/paired.json", r => r.fulfill({status:200,body:"{}"}));
   await page.reload();
   await ready();
-  await page.waitForFunction(() => document.querySelector("#trialTools").textContent.includes("unavailable"));
+  await page.waitForFunction(() => document.querySelector("#trialTools").textContent.includes("加载失败"));
   return "passed";
 }

@@ -10,6 +10,7 @@
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23076861' d='M2 3h9v34H2zm13 0h9v12h13v22H15zm9 20v6h5v-6z' fill-rule='evenodd'/%3E%3C/svg%3E"
   />
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="platform.css" />
   <header>
     <a class="brand" href="./"
       ><svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true">
@@ -20,49 +21,51 @@
         /></svg
       >1b-debug</a
     >
-    <nav>
-      <a href="#demo" data-en="Replay">交互回放</a
-      ><a href="#tracking" data-en="Results">实验结果</a
-      ><a href="#notes" data-en="Notes">算法笔记</a
-      ><a href="#projects" data-en="Projects">项目</a>
-    </nav>
-    <a id="lang" href="?lang=en">EN</a>
+    <nav><a href="#fusion">研究方向</a><a href="#projects">项目</a><a href="#demo">四视图回放</a><a href="#publications">技术报告</a><a href="#projectMaterials">演示下载</a></nav>
+    <a class="labLink" href="lab/">在线实验室 ↗</a>
   </header>
   <main>
     <section id="home">
       <div>
-        <small data-en="ROBOTICS ENGINEERING  /  PERCEPTION & CONTROL"
-          >机器人工程本科　/　视觉感知 · 状态估计 · 运动控制</small
-        >
-        <h1
-          data-en="Can adaptive fusion keep tracking cars when sensors falter?"
-        >
-          传感器退化时，<br />自适应融合更稳吗？
-        </h1>
-        <p
-          data-en="I study how camera and LiDAR errors propagate into vehicle control. Adjusting measurement noise improved tracking in only 3 of 7 KITTI sequences. The gain fell short of 0.5 points. In the first disagreement, the adaptive track just missed the overlap threshold."
-        >
-          我研究相机与激光雷达误差如何传递到车辆控制。按观测质量和历史新息调整噪声后，KITTI
-          七段序列中只有三段改善，平均增益未达到预设的 0.5
-          点。首次匹配分歧中，自适应组的框恰好落在重叠率门槛下方。
-        </p>
-        <div class="actions">
-          <a class="cta" href="#demo" data-en="Open replay ↓">进入回放 ↓</a
-          ><a href="#tracking" data-en="Inspect results">逐序列结果</a
-          ><a
-            href="https://github.com/1b-debug/robust-multisensor-tracking"
-            data-en="Code & reproduction ↗"
-            >代码与复现 ↗</a
-          ><a href="#publications" data-en="Papers & slides ↓">论文与汇报 ↓</a
-          >
-        </div>
+        <small>移动机器人　/　感知、估计与控制</small>
+        <h1>看得更准，<br>就能走得更稳吗？</h1>
+        <p>我是 1b-debug。我用仿真导航和真实道路序列，追踪传感器误差如何影响运动决策。同一间办公室、同一组起终点，MPPI 的两次运行都抵达了目标，DWB 这次未能确认到达。</p>
+        <div class="actions"><a class="cta" href="#navigation" id="watch">查看导航回放 ↓</a><a href="#publications">阅读技术报告</a><a href="#repeat">复现实验</a></div>
       </div>
+      <figure id="navigation">
+        <div class="instrument"><b>M01　/　办公室</b><span id="mode3d">仿真 · 载入中</span></div>
+        <div id="viewport">
+          <svg id="plan" viewBox="-5 -3.5 10 7" aria-label="办公室平面示意与仿真真值路线" role="img"><rect x="-4" y="-3" width="8" height="6" stroke="#759ba2" stroke-width=".05" fill="none"/><path d="M-2.5 0L2.4 0" stroke="#65efc5" stroke-width=".05"/><text x="0" y="1" text-anchor="middle" fill="white" font-size=".3">起终点示意</text></svg>
+          <canvas hidden tabindex="0" aria-label="方向键旋转，加减键缩放，空格切换播放"></canvas>
+        </div>
+        <div class="instrument"><span>薄荷绿 · 仿真真值　橙 · 目标</span><span id="gesture">静态示意</span></div>
+        <div id="scrub"><button disabled id="run">播放</button><input disabled id="time3d" type="range" aria-label="导航仿真时间" min="0" max="1" step=".001" value="0"><output id="stamp">0.0 秒</output><button disabled id="reset3d">复位</button></div>
+        <label class="routeChoice">规划组合
+          <select disabled id="navRoute">
+            <option>Navfn + MPPI · 到达</option>
+            <option>RRT* + MPPI · 到达</option>
+            <option>Navfn + DWB · 未到达</option>
+          </select>
+        </label>
+        <figcaption>Rover-01 · b10bee0 · 种子 101。单组仿真，时间轴沿用客户端记录，墙体截低显示。<a href="#navigation-film">查看三次运行对比 ↓</a></figcaption>
+      </figure>
+    </section>
+    <div id="repeat">
+      <div><small>在线实验室　/　八项教学计算</small><h2>改变参数，看轨迹如何变化</h2>
+      <p>从卡尔曼滤波、粒子定位到路径规划与差速跟踪。调整观测噪声，比较两种导航策略的净空和耗时。</p></div>
+      <div class="actions"><a class="cta" href="lab/">开始实验 ↗</a><a href="data/m01.json" download>下载导航记录 ↓</a><a href="https://github.com/1b-debug/autonomous-robot-navigation/tree/v1.0.0">导航复现 ↗</a></div>
+    </div>
+    <section id="fusion">
+      <div><small>研究方向　/　多传感器融合</small><h2>传感器退化时，<br>自适应融合更稳吗？</h2>
+      <p>在 KITTI 车辆跟踪对照中，按观测质量与历史残差调整权重，平均提升很小，区间跨过零。下面可以逐序列查看哪些条件下出现反向变化。</p>
+      <div class="actions"><a href="#tracking">逐序列结果 ↓</a><a href="#demo">汇入失败回放 ↓</a><a href="#notes">算法笔记 ↓</a></div></div>
+
       <aside>
-        <small data-en="KITTI  /  CAR · INTERNAL 3D HOTA"
+        <small
           >KITTI　/　车辆 · 内部三维 HOTA</small
         >
-        <strong>+0.157 <i data-en="pts">点</i></strong>
-        <div data-en="Adaptive − fixed · 11 degradations">
+        <strong>+0.157 <i>点</i></strong>
+        <div>
           自适应减固定 · 11 种退化
         </div>
         <svg
@@ -71,20 +74,19 @@
           viewBox="0 0 340 114"
           aria-label="QI − F · KITTI"
         ></svg>
-        <div data-en="95% block interval [−0.204, +0.436]">
+        <div>
           95% 分块区间 [−0.204, +0.436]
         </div>
       </aside>
     </section>
     <section id="tracking">
-      <small data-en="KITTI  /  3,320 FRAMES · LOCAL EVALUATION"
+      <small
         >KITTI　/　3,320 帧 · 本地评测</small
       >
-      <h2 data-en="The same rule helps in dim light and hurts at half density">
+      <h2>
         低照度改善，点云减半退步
       </h2>
       <p
-        data-en="F fixes observation noise. Q uses quality, I uses past innovations, QI combines both. Higher Car 3D HOTA is better. Average the 11 paired changes within each sequence, then weight sequences equally. The 95% interval uses 10,000 resamples of five geographic blocks. Individual conditions are exploratory."
       >
         F 固定观测噪声，Q 用质量分，I 用历史新息，QI 结合两者。车辆三维 HOTA
         越高越好。每段先取 11 种退化的平均差，再对序列等权平均。95% 区间来自 5
@@ -92,28 +94,27 @@
       </p>
       <div id="trialTools"></div>
       <div id="trialTable"></div>
-      <h3 id="sequence" data-en="Sequence 0010 · paired Car tracks">真实序列 0010 · 车辆轨迹对照</h3>
-      <p data-en="Tracker output in camera coordinates, without photographs or labels. Lines connect the last ten relative positions. Hollow circles indicate prediction without a measurement. A new ID can exist before it meets the scoring cutoff.">
+      <h3 id="sequence">真实序列 0010 · 车辆轨迹对照</h3>
+      <p>
         仅显示跟踪器在相机坐标系下的输出，不含原图与标注。线段连接最近十帧的相对位置，空心圆表示缺测预测。新 ID 可能早于达到匹配门槛的时刻出现。
       </p>
       <div class="cases" id="realControls" hidden>
         <select id="realMode" aria-label="KITTI">
-          <option value="joint" data-en="Joint degradation">联合退化</option>
-          <option value="both20" data-en="Two-second outage">双路断流两秒</option>
+          <option value="joint">联合退化</option>
+          <option value="both20">双路断流两秒</option>
         </select>
-        <button id="realPrev" aria-label="Previous">◀</button>
+        <button id="realPrev" aria-label="上一帧">◀</button>
         <input type="range" id="realSeek" min="0" max="50" value="2" aria-label="0010" />
-        <button id="realNext" aria-label="Next">▶</button>
+        <button id="realNext" aria-label="下一帧">▶</button>
         <output id="realTime"></output>
       </div>
       <div id="realPlots"></div>
-      <p class="caption" id="realStatus" data-en="Loading predictions. The two cases below are also available in text.">正在读取预测。下方保留两个案例的文字记录。</p>
+      <p class="caption" id="realStatus">正在读取预测。下方保留两个案例的文字记录。</p>
       <article>
-        <b data-en="0010 · Frame 2 · First difference under joint degradation"
+        <b
           >0010 · 第 2 帧 · 联合退化下首次分歧</b
         >
         <p
-          data-en="Both filters accepted the same observation for track 1. QI scaled measurement covariance by 2.244. Its 3D IoU was 0.246 versus 0.278 for F. Only F passed the 0.25 diagnostic cutoff for the same car. This cutoff is separate from the HOTA threshold sweep."
         >
           两组都用同一观测更新轨迹 1。QI 将观测协方差放大到 2.244 倍，车辆三维
           IoU 为 0.246，F 为 0.278。只有 F 达到该车的 0.25 诊断匹配门槛。HOTA
@@ -121,11 +122,10 @@
         </p>
       </article>
       <article>
-        <b data-en="0010 · Frames 20–39 · Both sensors offline"
+        <b
           >0010 · 第 20 至 39 帧 · 双路断流</b
         >
         <p
-          data-en="With a 24-frame lifetime, F24 recovered ID 2 at frame 40. F expired after 12 missing frames and matched the car as ID 12 at frame 42. Across 57 common 20-frame gaps, recoveries rose from 0 to 42. At five frames they fell from 67 to 64 of 77. This tests track lifetime alone."
         >
           F24 可保留轨迹 24 帧，在第 40 帧找回原 ID 2。F 只容许缺测 12 帧，到第
           42 帧才将该车匹配到新 ID 12。20 帧断流的 57 个共同事件中，恢复数从 0
@@ -134,27 +134,26 @@
         </p>
       </article>
       <div class="actions">
-        <a href="data/paired.json" data-en="Sequence scores & hashes ↗"
+        <a href="data/paired.json"
           >序列分数和摘要 ↗</a
         >
         <a
-          href="https://github.com/1b-debug/robust-multisensor-tracking/blob/f60baff7aeffbafc3cfc023e30a395694d94c87e/docs/tracking-v1.md"
-          data-en="Frozen protocol ↗"
+          href="https://github.com/1b-debug/robust-multisensor-tracking/blob/v1.1.0/docs/tracking-v1.md"
           >冻结协议 ↗</a
         >
-        <a href="#results" data-en="Closed-loop report ↓">闭环报告 ↓</a>
+        <a href="#results">闭环报告 ↓</a>
       </div>
     </section>
     <section id="demo">
-      <small data-en="01  /  CLOSED LOOP  ·  PRECOMPUTED BOX SIMULATION"
+      <small
         >01　/　反馈闭环　·　框级仿真预计算回放</small
       >
-      <h2 data-en="One clock, four views">同一时刻，四个视角</h2>
+      <h2>同一时刻，四个视角</h2>
       <div class="cases">
-        <button data-case="impact" data-en="Ideal sensing · collision">
+        <button data-case="impact">
           理想感知下碰撞</button
-        ><button data-case="gain" data-en="Mean vs. local gain">单次改善</button
-        ><button data-case="recovery" data-en="LiDAR recovery · loss">
+        ><button data-case="gain">单次改善</button
+        ><button data-case="recovery">
           雷达恢复与负收益
         </button>
       </div>
@@ -165,17 +164,15 @@
       <div id="meta"></div>
       <p
         class="caption"
-        data-en="Auto follows the planner's track, then a confirmed track, then the first available ID. Only one actor is scripted. Lost tracks can drift. Quality scores are simulated. The gray curve includes future clearances for playback only."
       >
         自动模式依次选规划器使用的目标、已确认轨迹、首个可用编号。场景仅有一辆目标车，丢失轨迹可能漂移。质量分由仿真生成。灰色曲线含后续间距，仅供回放参考。
       </p>
       <p
         class="caption"
-        data-en="Geometric reconstruction from a simulated box model. No recorded images or LiDAR returns. Numbers on tracks are local IDs. One scripted car links the runs, whose ego motions diverge. Use ← → to step or Space to play."
       >
         框级仿真的几何重建，不含实拍画面或激光回波。轨迹编号只在各自运行内有效。跨方法对齐的是同一辆脚本车，自车运动会随控制而分化。方向键逐帧，空格播放。
       </p>
-      <noscript>请启用 JavaScript 播放。Enable JavaScript for replay.</noscript>
+      <noscript>请启用 JavaScript 播放。</noscript>
     </section>
     <section id="results">
       <video
@@ -184,24 +181,23 @@
         preload="none"
         poster="contact.png"
         src="replay.mp4"
-        aria-label="仿真回放 / Simulation replay"
+        aria-label="仿真回放"
       ></video>
       <p
         class="caption"
-        data-en="Three scenarios at half speed · bilingual captions · 23 s. Blue marks ego, green the tracked car, amber the planned path."
       >
-        三段案例半速播放，双语字幕，约 23
+        三段案例半速播放，中文字幕，约 23
         秒。蓝色表示自车，绿色表示跟踪目标，橙色表示规划路径。
       </p>
       <div class="actions">
-        <a href="replay.mp4" data-en="Play video ↗">直接播放 ↗</a
-        ><a href="contact.png" data-en="Inspect contact frame ↗"
+        <a href="replay.mp4">直接播放 ↗</a
+        ><a href="contact.png"
           >查看碰撞静帧 ↗</a
         >
       </div>
-      <small data-en="02  /  EXPERIMENT REPORT">02　/　实验报告</small>
+      <small>02　/　实验报告</small>
       <aside id="clearance">
-        <small data-en="H4  /  MEAN Δ MINIMUM CLEARANCE"
+        <small
           >H4　/　最小间距平均变化</small
         >
         <strong>+0.0033 <i>m</i></strong>
@@ -211,23 +207,21 @@
           role="img"
           aria-label="QI − F (m)"
         ></svg>
-        <div data-en="18 degraded pairs · QI − F · Below the +0.25 m threshold">
+        <div>
           18 组退化配对 · QI 减 F · 未达 +0.25 米门槛
         </div>
       </aside>
-      <a class="code" data-en="Simulation protocol ↗">仿真协议 ↗</a>
-      <h2 data-en="Perfect sensing still led to contact">
+      <a class="code">仿真协议 ↗</a>
+      <h2>
         感知无误，为什么还会碰撞？
       </h2>
       <p
-        data-en="In the first failed run, merge-101-O-normal, the controller requested −6 m/s² at 3.1 s. Ego was still moving at 4.85 m/s as rectangles overlapped. Exact present state cannot guarantee that a one-second prediction and this braking policy avoid contact. This observation does not isolate one cause."
       >
         按协议顺序，首个失败是 merge-101-O-normal。3.1 秒时控制器要求以 6 m/s²
         减速，自车仍以 4.85 m/s
         行驶，车身矩形已经重叠。即使当前状态精确，一秒预测与这套制动策略仍无法保证避免碰撞。该案例不能单独确定原因。
       </p>
       <p
-        data-en="At 10 Hz, take each run’s minimum signed separating-axis clearance. Subtract F from QI within the same script, seed and condition, then average. Six nominal pairs gained 0.169 m. Both F and QI completed all 24 runs each. Three ideal-sensing merge failures repeat one deterministic event. No road-safety or significance claim."
       >
         每 0.1
         秒计算两车矩形的有符号分离轴间距，取全程最小值。在相同场景、种子与条件下用
@@ -235,14 +229,13 @@
         次运行。理想感知下的三次汇入失败是同一确定性事件的重复。无法推断道路安全性或统计显著性。
       </p>
       <details>
-        <summary data-en="Inspect all 24 pairs (m)">
+        <summary>
           查看 24 组配对（米）
         </summary>
         <div id="pairs"></div>
       </details>
       <p
         class="caption"
-        data-en="Exploratory links use the first brake/101 joint and outage runs. Simulated joint noise also lowers quality scores, potentially favoring QI."
       >
         改善和恢复快捷入口取首个制动场景、种子 101
         的联合退化与雷达中断，属于探索性示例。联合退化时人为降低评分，可能有利于
@@ -250,19 +243,18 @@
       </p>
     </section>
     <section id="counts">
-      <small data-en="KITTI  /  DEVELOPMENT 0000"
+      <small
         >KITTI　/　开发序列 0000</small
       >
-      <h2 data-en="How many candidates survive?">退化后还剩多少候选？</h2>
+      <h2>退化后还剩多少候选？</h2>
       <p
-        data-en="Offline counts from real stereo and LiDAR. Darkening multiplies both images by 0.25. Thinning keeps points independently with probability 0.25. Each change precedes detection. Candidate counts include false alarms and cannot establish accuracy."
       >
         真实双目与雷达离线统计。在检测前把左右图像亮度乘以 0.25，或以 0.25
         概率保留每个雷达点。候选包含误报，数量不能衡量精度。
       </p>
       <div id="countTools"></div>
       <div id="countCharts"></div>
-      <a href="data/counts.json" data-en="Counts & source hashes ↗"
+      <a href="data/counts.json"
         >计数与来源摘要 ↗</a
       >
       ·
@@ -271,12 +263,11 @@
       >
     </section>
     <section id="notes">
-      <small data-en="03  /  METHOD NOTES">03　/　算法笔记</small>
-      <h2 data-en="How much should a measurement count?">一次观测有多可信？</h2>
+      <small>03　/　算法笔记</small>
+      <h2>一次观测有多可信？</h2>
       <article>
         <b>ν = z − Hx⁻　·　S = HP⁻Hᵀ + R</b>
         <p
-          data-en="Innovation measures prediction error in observation space. Its squared normalized magnitude νᵀS⁻¹ν depends on both state and measurement uncertainty. The filter solves a linear system. A bad motion model can also inflate this statistic."
         >
           新息是观测空间内的预测偏差。归一化新息平方 νᵀS⁻¹ν
           同时受状态和测量不确定性影响，代码通过解线性方程计算。运动模型失准也会增大这个统计量。
@@ -285,7 +276,6 @@
       <article>
         <b>R′ = R · clip(q i, 0.5, 8)</b>
         <p
-          data-en="F keeps R fixed. QI uses q = 1 + 3(1 − quality)² and a regularized mean i of recent accepted normalized innovations per sensor. Current residuals update only later scales. A larger R reduces trust in the observation."
         >
           F 固定观测噪声。QI 用 q = 1 + 3(1 − 质量分)²
           和各传感器近期已接受新息的正则化统计量 i 调整
@@ -294,29 +284,119 @@
       </article>
     </section>
     <section id="publications">
-      <small data-en="RESEARCH MATERIALS  /  2026">研究材料　/　2026</small>
-      <h2 data-en="Read the experiment">从失配案例到闭环对照</h2>
-      <p data-en="A technical report in two languages, with source tables, a reproducible figure build and a recorded failure. The control study covers only two simulated scenarios. No road safety claim is made.">
-        两版技术报告共用数据表和图表脚本。第 7 页追溯一次三维框失配，第 10 页分析并线碰撞。闭环只覆盖两类仿真场景，无法推断实车安全性。
+      <small>研究材料　/　2026</small>
+      <h2>从失配案例到闭环对照</h2>
+      <p>
+        <a href="#navigation-film">室内导航的技术报告、论文初稿与建图对照</a>记录三种规划组合和传感器退化实验。</p>
+      <p>融合跟踪报告附数据表和图表脚本。第 7 页追溯一次三维框失配，第 10 页分析并线碰撞。闭环只覆盖两类仿真场景，无法推断实车安全性。
       </p>
       <div class="actions">
-        <a class="cta" href="https://github.com/1b-debug/robust-multisensor-tracking/blob/0c8884e1c6b0fd96733928de879ccd101a0a3322/paper/zh.pdf" data-en="Chinese PDF ↗">中文报告 PDF ↗</a>
-        <a href="https://github.com/1b-debug/robust-multisensor-tracking/blob/0c8884e1c6b0fd96733928de879ccd101a0a3322/paper/en.pdf" data-en="English PDF ↗">英文报告 PDF ↗</a>
-        <a href="https://github.com/1b-debug/robust-multisensor-tracking/blob/0c8884e1c6b0fd96733928de879ccd101a0a3322/talk/research.pdf" data-en="Slides in Chinese ↗">汇报 PDF ↗</a>
-        <a href="https://github.com/1b-debug/robust-multisensor-tracking/blob/0c8884e1c6b0fd96733928de879ccd101a0a3322/talk/research.pptx" data-en="PPTX with notes ↗">带备注 PPTX ↗</a>
-        <a href="https://github.com/1b-debug/robust-multisensor-tracking/blob/0c8884e1c6b0fd96733928de879ccd101a0a3322/paper/README.md" data-en="Sources & figures ↗">源码与图表 ↗</a>
+        <a class="cta" href="https://github.com/1b-debug/robust-multisensor-tracking/blob/v1.1.0/paper/zh.pdf">中文报告 PDF ↗</a>
+        <a href="https://github.com/1b-debug/robust-multisensor-tracking/blob/v1.1.0/talk/research.pdf">汇报 PDF ↗</a>
+        <a href="https://github.com/1b-debug/robust-multisensor-tracking/blob/v1.1.0/talk/research.pptx">带备注 PPTX ↗</a>
+        <a href="https://github.com/1b-debug/robust-multisensor-tracking/blob/v1.1.0/paper/README.md">源码与图表 ↗</a>
       </div>
     </section>
+    <section id="projectMaterials">
+      <small>项目演示　/　六项实验</small>
+      <h2>从观测误差到运动决策</h2>
+      <p>点击播放或下载视频。复核步骤列出运行命令与文件校验值。</p>
+      <article id="navigation-film">
+        <div>
+          <h3>室内差速机器人自主导航</h3>
+          <p>Rover-01 在 M01 的一组正式仿真，种子 101。两次 MPPI 都到达，DWB 未确认到达。视频和回放沿用客户端记录的 13.71、11.71 和 55.71 秒。</p>
+          <p>客户端时钟存在滞后。按目标发送时刻对齐后，三次持续约 11.705、11.713 和 53.701 秒。前两次记录相差的两秒不能用于判断速度优势。</p>
+          <div class="actions">
+            <a href="https://github.com/1b-debug/autonomous-robot-navigation/blob/v1.0.0/docs/report.md">技术报告 ↗</a>
+            <a href="https://github.com/1b-debug/autonomous-robot-navigation/blob/v1.0.0/docs/paper.md">论文初稿 ↗</a>
+            <a href="https://github.com/1b-debug/autonomous-robot-navigation/blob/v1.0.0/docs/mapping.md">建图对照 ↗</a>
+            <a href="https://github.com/1b-debug/autonomous-robot-navigation/blob/v1.0.0/docs/literature/README.md">文献综述 ↗</a>
+            <a href="https://github.com/1b-debug/autonomous-robot-navigation/blob/v1.0.0/docs/replication.md">复现附录 ↗</a>
+            <a href="https://github.com/1b-debug/autonomous-robot-navigation/blob/v1.0.0/CHANGELOG.md">复核步骤 ↗</a>
+            <a href="https://github.com/1b-debug/autonomous-robot-navigation/blob/v1.0.0/LICENSE.md">来源与许可 ↗</a>
+            <a href="media/navigation.mp4" download>下载 MP4 ↓</a>
+          </div>
+        </div>
+        <video aria-label="室内导航三组规划组合演示" controls playsinline preload="none" src="media/navigation.mp4"></video>
+      </article>
+      <article id="fusion-film">
+        <div>
+          <h3>融合与三维跟踪</h3>
+          <p>KITTI 七个留出序列中，自适应融合的内部三维 HOTA 平均提高 0.157 点。区间跨零，未达到预设的 0.5 点门槛。</p>
+          <div class="actions">
+            <a href="https://github.com/1b-debug/robust-multisensor-tracking/blob/v1.1.0/docs/report.md">技术报告 ↗</a>
+            <a href="https://github.com/1b-debug/robust-multisensor-tracking/blob/v1.1.0/CHANGELOG.md">复核步骤 ↗</a>
+            <a href="https://github.com/1b-debug/robust-multisensor-tracking/blob/v1.1.0/LICENSE.md">来源与许可 ↗</a>
+            <a href="media/fusion.mp4" download>下载 MP4 ↓</a>
+          </div>
+        </div>
+        <video aria-label="融合与三维跟踪演示" controls playsinline preload="none" src="media/fusion.mp4"></video>
+      </article>
+      <article id="estimation-film">
+        <div>
+          <h3>观测噪声与状态估计</h3>
+          <p>仿真中增大观测噪声后，位置均方根误差从 0.2420 米降至 0.2124 米。八个种子的配对差值区间跨零，正常观测下误差反而增大。</p>
+          <div class="actions">
+            <a href="https://github.com/1b-debug/robotics-state-estimation/blob/v1.1.0/docs/report.md">技术报告 ↗</a>
+            <a href="https://github.com/1b-debug/robotics-state-estimation/blob/v1.1.0/CHANGELOG.md">复核步骤 ↗</a>
+            <a href="https://github.com/1b-debug/robotics-state-estimation/blob/v1.1.0/docs/build.md">来源 ↗</a>
+            <a href="https://github.com/1b-debug/robotics-state-estimation/blob/v1.1.0/LICENSE">MIT 许可 ↗</a>
+            <a href="media/estimation.mp4" download>下载 MP4 ↓</a>
+          </div>
+        </div>
+        <video aria-label="观测噪声与状态估计演示" controls playsinline preload="none" src="media/estimation.mp4"></video>
+      </article>
+      <article id="vehicle-film">
+        <div>
+          <h3>车辆路径跟踪</h3>
+          <p>在 200 毫秒延迟的仿真中，线性 MPC 与非线性 MPC 的平均横向均方根误差分别为 0.240 米和 0.267 米。三个种子只改变初值与侧扰方向。</p>
+          <div class="actions">
+            <a href="https://github.com/1b-debug/vehicle-path-tracking/blob/v1.1.0/docs/robustness.md">技术报告 ↗</a>
+            <a href="https://github.com/1b-debug/vehicle-path-tracking/blob/v1.1.0/CHANGELOG.md">复核步骤 ↗</a>
+            <a href="https://github.com/1b-debug/vehicle-path-tracking/blob/v1.1.0/LICENSE.md">来源与许可 ↗</a>
+            <a href="media/vehicle.webm" download>下载 WebM ↓</a>
+          </div>
+        </div>
+        <video aria-label="车辆路径跟踪演示" controls playsinline preload="none" src="media/vehicle.webm"></video>
+      </article>
+      <article id="detection-film">
+        <div>
+          <h3>小目标检测</h3>
+          <p>COCO 2017 历史实验中，三个种子各训练 3,000 步。加入步长为 4 的分支后，小目标 AP 平均下降 0.078 点。充分训练后的效果仍未知。</p>
+          <div class="actions">
+            <a href="https://github.com/1b-debug/coco2017-scratch-detector/blob/v1.1.0/docs/report.md">技术报告 ↗</a>
+            <a href="https://github.com/1b-debug/coco2017-scratch-detector/blob/v1.1.0/CHANGELOG.md">复核步骤 ↗</a>
+            <a href="https://github.com/1b-debug/coco2017-scratch-detector/blob/v1.1.0/LICENSE.md">来源与许可 ↗</a>
+            <a href="media/detection.mp4" download>下载 MP4 ↓</a>
+          </div>
+        </div>
+        <video aria-label="小目标检测演示" controls playsinline preload="none" src="media/detection.mp4"></video>
+      </article>
+      <article id="recovery-film">
+        <div>
+          <h3>遮挡与轨迹恢复</h3>
+          <p>MOT17 五段视频中，末框重试使身份切换从 908 次降至 894 次。HOTA 仅提高 0.0154 点，未达到 0.20 点门槛，开发组的变化方向相反。</p>
+          <div class="actions">
+            <a href="https://github.com/1b-debug/mot17-kalman-tracker/blob/v1.1.0/docs/report.md">技术报告 ↗</a>
+            <a href="https://github.com/1b-debug/mot17-kalman-tracker/blob/v1.1.0/CHANGELOG.md">复核步骤 ↗</a>
+            <a href="https://github.com/1b-debug/mot17-kalman-tracker/blob/v1.1.0/LICENSE.md">来源与许可 ↗</a>
+            <a href="media/recovery.mp4" download>下载 MP4 ↓</a>
+          </div>
+        </div>
+        <video aria-label="遮挡与轨迹恢复演示" controls playsinline preload="none" src="media/recovery.mp4"></video>
+      </article>
+    </section>
     <section id="projects">
-      <small data-en="04  /  PROJECTS & CONTACT">04　/　项目与联系</small>
-      <h2 data-en="From detections to control">从检测到控制</h2>
-      <div id="links"></div>
+      <small>04　/　项目与联系</small>
+      <h2>从检测到控制</h2>
+      <p><a href="#projectMaterials">查看项目演示、报告与复核步骤 ↑</a></p>
+      <div id="links"><a href="https://github.com/1b-debug/autonomous-robot-navigation">自主机器人导航<span>差速平台 · 建图与导航 ↗</span></a></div>
       <footer>
-        <a href="https://github.com/1b-debug">GitHub · 1b-debug ↗</a
-        ><span data-en="Development assisted by Codex">开发由 Codex 协助</span>
+        <a href="https://github.com/1b-debug">GitHub · 1b-debug ↗</a>
       </footer>
     </section>
   </main>
+  <script src="navigation.js" defer></script>
   <script src="app.js" defer></script>
   <script src="counts.js" defer></script>
   <script src="paired.js" defer></script>

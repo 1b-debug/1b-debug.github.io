@@ -1,21 +1,21 @@
 "use strict";
 const firstCounts = (async () => {
   const labels = {
-    clean: t("正常", "Clean"),
-    dark: t("低照度", "Dark"),
-    sparse: t("雷达稀疏", "Sparse"),
-    joint: t("联合退化", "Combined"),
+    clean: "正常",
+    dark: "低照度",
+    sparse: "雷达稀疏",
+    joint: "联合退化",
   };
   const titles = [
-    t("相机候选", "Camera candidates"),
-    t("雷达候选", "LiDAR candidates"),
-    t("可见确认轨迹", "Visible confirmed tracks"),
+    "相机候选",
+    "雷达候选",
+    "可见确认轨迹",
   ];
   const tools = $("countTools");
   try {
     const { series } = await fetchData("counts");
     tools.innerHTML =
-      pick("mode", t("输入", "Input"), labels) +
+      pick("mode", "输入", labels) +
       '<input id="countFrame" type="range" min="0" max="153" aria-label="KITTI 0000"><output id="countLabel"></output>';
     const mode = $("mode"),
       cursor = $("countFrame");
@@ -80,7 +80,7 @@ const firstCounts = (async () => {
     mode.onchange = cursor.oninput = update;
     update();
   } catch (error) {
-    tools.textContent = t("计数不可用。", "Counts unavailable.");
+    tools.textContent = "计数不可用。";
     console.error(error);
   }
 })();
