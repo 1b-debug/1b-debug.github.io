@@ -1,4 +1,4 @@
-"""Offline release checks for the public static site, Python 3.11."""
+"""公开静态站点的离线发布检查，使用 Python 3.11。"""
 
 import hashlib
 import json
@@ -18,7 +18,14 @@ expected = {
     if method != "O" or condition == "normal"
 }
 assert len(expected) == 78 and set(clips) == expected
-assert {p.stem for p in data.glob("*.json")} == expected | {"index", "counts", "paired", "sequence"}
+assert {p.stem for p in data.glob("*.json")} == expected | {"index", "counts", "paired", "sequence", "m01"}
+navigation = (data / "m01.json").read_bytes()
+assert hashlib.sha256(navigation).hexdigest() == "3ced9bf6f8119639970d4f8545d25d2d725d4730e0d02728b4b9e21617b8ca89"
+nav=json.loads(navigation)
+assert nav["version"]=="b10bee0bda081258f7124c1eecff11d2b4ed7030"
+assert [len(run["points"]) for run in nav["runs"]]==[139,119,559]
+assert [run["result"] for run in nav["runs"]]==["SUCCEEDED","SUCCEEDED","UNKNOWN"]
+assert nav["runs"][0]["points"][-1]==[13.713,2.28403,0.09238,-0.00836]
 payload = (data / "sequence.json").read_bytes()
 assert hashlib.sha256(payload).hexdigest() == "25e8b38e6da23fb1f768697e4dffbd981b13b54965f5b0f008052add5f0841a2"
 real = json.loads(payload)
@@ -76,12 +83,12 @@ for path in (
 ):
     assert (root / path).stat().st_size > 0
 print(
-    "Clips",
+    "片段数",
     len(totals),
-    "total bytes",
+    "总字节数",
     sum(totals),
-    "largest clip",
+    "最大片段字节数",
     max(totals),
-    "delta",
+    "平均差值",
     statistics.mean(deltas),
 )

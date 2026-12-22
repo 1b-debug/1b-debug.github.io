@@ -1,21 +1,21 @@
 "use strict";
 const firstScores = (async () => {
   const labels = {
-    primary: t("11 项平均", "11-condition mean"),
-    clean: t("正常", "Clean"),
-    dark: t("亮度 × 0.25", "Brightness × 0.25"),
-    half: t("点云保留 50%", "50% point retention"),
-    sparse: t("点云保留 25%", "25% point retention"),
-    joint: t("联合退化", "Joint degradation"),
-    occlusion: t("图像遮挡", "Image occlusion"),
+    primary: "11 项平均",
+    clean: "正常",
+    dark: "亮度 × 0.25",
+    half: "点云保留 50%",
+    sparse: "点云保留 25%",
+    joint: "联合退化",
+    occlusion: "图像遮挡",
   };
   for (const [sensor, label] of Object.entries({
-    camera: t("相机", "Camera"),
-    lidar: t("雷达", "LiDAR"),
-    both: t("双路", "Both"),
+    camera: "相机",
+    lidar: "雷达",
+    both: "双路",
   })) {
     for (const n of [5, 10, 20])
-      labels[sensor + n] = label + t("中断 ", " outage ") + n / 10 + " s";
+      labels[sensor + n] = label + "中断 " + n / 10 + " s";
   }
   try {
     const { hota, primary } = await fetchData(
@@ -61,7 +61,7 @@ const firstScores = (async () => {
           );
         })
         .join("");
-    $("trialTools").innerHTML = pick("trial", t("条件", "Condition"), labels);
+    $("trialTools").innerHTML = pick("trial", "条件", labels);
     const trial = $("trial");
     trial.value = Object.hasOwn(labels, p.get("trial"))
       ? p.get("trial")
@@ -71,13 +71,13 @@ const firstScores = (async () => {
       rows.push(rows[0].map((_, j) => mean(rows.map((row) => row[j]))));
       $("trialTable").innerHTML =
         "<table><thead><tr><th>" +
-        t("序列", "Seq") +
+        "序列" +
         "</th><th>F</th><th>Q</th><th>I</th><th>QI</th><th>QI − F</th></tr></thead><tbody>" +
         rows
           .map(
             (row, i) =>
               "<tr><td>" +
-              (seqs[i] || t("平均", "Mean")) +
+              (seqs[i] || "平均") +
               "</td>" +
               row
                 .slice(0, 4)
@@ -96,10 +96,7 @@ const firstScores = (async () => {
     trial.onchange = render;
     render();
   } catch (e) {
-    $("trialTools").textContent = t(
-      "序列表加载失败，请查看下方数据文件。",
-      "Sequence table unavailable. See the data file below.",
-    );
+    $("trialTools").textContent = "序列表加载失败，请查看下方数据文件。";
     console.error(e);
   }
 })();

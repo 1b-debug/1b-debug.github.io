@@ -1,16 +1,20 @@
-# 1b-debug · 机器人感知与控制 / Robotics portfolio
+# 1b-debug · 移动机器人感知与控制
 
-[中文](https://1b-debug.github.io/?lang=zh) · [English](https://1b-debug.github.io/?lang=en) · [汇入失败回放 / Merge](https://1b-debug.github.io/?lang=en&frame=31&scene=merge&condition=normal&a=O&b=F#demo) · [短片 / Video](replay.mp4) · [静帧 / Still](contact.png)
+[中文首页](https://1b-debug.github.io/) · [八项在线实验](https://1b-debug.github.io/lab/) · [真实序列逐帧对照](https://1b-debug.github.io/?road=both20&scan=40#sequence) · [汇入失败回放](https://1b-debug.github.io/?frame=31&scene=merge&condition=normal&a=O&b=F#demo) · [技术报告](https://1b-debug.github.io/#publications)
+
+## 仿真导航与在线实验
+
+首页展示 Rover-01 在 M01 办公室的[三条真值轨迹](data/m01.json)。正式运行版本 b10bee0，种子 101，起点 (−2.5, 0)，目标 (2.4, 0)。横纵坐标单位为米，偏航角为弧度，按客户端仿真秒插值，偏航角按最短方向插值。客户端时钟滞后影响第一、第三次时长，前两次从发送目标起均约 11.71 秒。两条 MPPI 轨迹到达，DWB 未确认到达。仅限单组对照。机器人为示意，墙体截低显示。与导航仓库并列检出后执行 `python tools/navigation.py` 从[公开记录](https://github.com/1b-debug/autonomous-robot-navigation/blob/v1.0.0/media/replay.json)重建。办公家具高度沿用原场景，导出时逐项核对平面几何。
+
+拖动旋转，滚轮或加减按钮缩放。聚焦三维视图后方向键旋转，加减键缩放，空格播放或暂停。系统开启减少动态效果时默认暂停。无 WebGL 可用二维回放。在线实验在浏览器本地计算，与仿真回放、KITTI 离线结果分开。
 
 ## 读图与边界
 
-[真实序列逐帧对照 / Paired Car predictions](https://1b-debug.github.io/?road=both20&scan=40#sequence) · [双语报告与汇报 / Reports and slides](https://1b-debug.github.io/#publications)
-
 KITTI Tracking 0010 的第 0–50 帧取自预注册案例窗口。仅导出车辆跟踪器估计，显示范围为相机右向 ±16 米、前向 0–50 米。位置按毫米舍入。各方法的历史轨迹连接各帧相机系的相对位置，不能解释为世界系运动。图中不提供原始图像、激光点、标注或位姿。
 
-The 204 frames of predictions for sequence 0010 cover the first joint disagreement and the first 20-frame dropout. Trails show relative positions in each camera frame, rounded to millimetres, within ±16 m lateral and 0–50 m forward. The tracker can create an ID before that track matches for scoring. [Export and verification](tools/sequence.py) uses the original compressed track digests. Source data © KITTI authors, [CC BY-NC-SA 3.0](https://www.cvlibs.net/datasets/kitti/). No original sensor records or annotations included.
+两个案例、每例两种方法，共 204 个方法帧。跟踪器可能在首次匹配计分之前已分配编号。[导出脚本](tools/sequence.py)核验原始压缩文件摘要。
 
-首屏显示 [KITTI 正式对照](data/paired.json)。按[冻结协议](https://github.com/1b-debug/robust-multisensor-tracking/blob/f60baff7aeffbafc3cfc023e30a395694d94c87e/docs/tracking-v1.md)计算车辆内部三维 HOTA。11 项退化下 QI−F 为 +0.157 点，5 个地理块的 95% 重采样区间为 [−0.204, +0.436]，7 个序列中 3 个改善。对 0010，联合退化下首次诊断分歧在帧 2，双路中断 20 帧的首个共同恢复样例从帧 20 开始，按序列、帧、目标排序。查验用旗舰仓库的结果表与协议，页面只公开统计量、来源摘要和跟踪器输出编号。
+研究方向板块显示 [KITTI 正式对照](data/paired.json)。按[冻结协议](https://github.com/1b-debug/robust-multisensor-tracking/blob/v1.1.0/docs/tracking-v1.md)计算车辆内部三维 HOTA。11 项退化下 QI−F 为 +0.157 点，5 个地理块的 95% 重采样区间为 [−0.204, +0.436]，7 个序列中 3 个改善。对 0010，联合退化下首次诊断分歧在帧 2，双路中断 20 帧的首个共同恢复样例从帧 20 开始，按序列、帧、目标排序。查验用融合仓库的结果表与协议，页面只公开统计量、来源摘要和跟踪器输出编号。
 
 H4 是两类运动脚本上的闭环框级仿真。每个场景三个种子，O 只跑正常条件，V、F、QI 分别覆盖正常、联合退化、雷达中断、双路遮挡。共 78 条轨迹。页面按需加载并检查 SHA-256，浏览器只重绘，不运行网络或改变模型。蓝色为自车，灰色为脚本车，绿色为估计与恒速预测，橙色为规划。相机图把脚本车简化为投影矩形，显示已记录的框。雷达图显示以观测中心为原点的三维框八个顶点。没有模拟原始点数。SVG 视图无需 WebGL。
 
@@ -20,46 +24,55 @@ H4 是两类运动脚本上的闭环框级仿真。每个场景三个种子，O 
 
 [真实数据开发曲线](data/counts.json) 仅展示 [KITTI Tracking](https://www.cvlibs.net/datasets/kitti/) 0000 的候选计数和可见确认轨迹数。输入为正常、图像乘以 0.25、点保留概率 0.25 及二者叠加。观察数包含误报。网站不发布传感器数组、真值框或原图。KITTI 数据按原站 CC BY-NC-SA 3.0 条款使用。
 
-## Reading the replay
+[闭环短片](replay.mp4)和[碰撞静帧](contact.png)均来自自有脚本框级仿真，来源见[清单](data/index.json)。焦点在文档正文时左右键逐帧，空格播放。图中回放均为静态站点的前端绘制，帧率不能用于推断 ROS 性能。
 
-The primary result uses local Car 3D HOTA. Across 11 degradations, QI−F was +0.157 points, with a five-block 95% interval of [−0.204, +0.436]. Only three of seven sequences improved. The first joint-degradation match discrepancy occurs in 0010 at frame 2. The first common 20-frame outage example starts at frame 20. Order is by sequence, frame and object. These real-data diagnostics are independent of the interactive simulation.
+## [项目演示与下载](https://1b-debug.github.io/#projectMaterials)
 
-The [frozen simulation protocol](https://github.com/1b-debug/robust-multisensor-tracking/blob/b6116dfca1e16edfa108f288189f4d816a3c4abc/simulation/protocol.md) specifies 78 box-level runs, two scripts and three seeds. QI minus F gained 0.0033 m across 18 degraded pairs, below the 0.25 m threshold. The first failed run is merge-101-O-normal at 3.1 s. Brake/101 joint and outage links are exploratory. A single actor links the runs. Track IDs are local. Position error compares the selected estimate with that actor. Sigma is the square root of diagonal position variance. LiDAR geometry shows eight box corners, with no raw returns. Video is half speed. SVG works without WebGL. Real KITTI development counts are separate and include false positives.
+以下是 1b-debug 的演示副本，按原文件提供下载。来源、复核命令、摘要和适用许可见各仓的版本记录。视频展示仿真或已定稿的统计结果，未附原始数据集或模型权重。
 
-## 复现 / Reproduce
+|演示|来源仓及版本记录|仓内文件|
+|---|---|---|
+|[室内导航](media/navigation.mp4)|[autonomous-robot-navigation](https://github.com/1b-debug/autonomous-robot-navigation/blob/v1.0.0/CHANGELOG.md)|`media/demo.mp4`|
+|[融合与三维跟踪](media/fusion.mp4)|[robust-multisensor-tracking](https://github.com/1b-debug/robust-multisensor-tracking/blob/v1.1.0/CHANGELOG.md)|`talk/fusion.mp4`|
+|[观测噪声与状态估计](media/estimation.mp4)|[robotics-state-estimation](https://github.com/1b-debug/robotics-state-estimation/blob/v1.1.0/CHANGELOG.md)|`results/demo.mp4`|
+|[车辆路径跟踪](media/vehicle.webm)|[vehicle-path-tracking](https://github.com/1b-debug/vehicle-path-tracking/blob/v1.1.0/CHANGELOG.md)|`results/vehicle.webm`|
+|[小目标检测](media/detection.mp4)|[coco2017-scratch-detector](https://github.com/1b-debug/coco2017-scratch-detector/blob/v1.1.0/CHANGELOG.md)|`results/demo.mp4`|
+|[遮挡与轨迹恢复](media/recovery.mp4)|[mot17-kalman-tracker](https://github.com/1b-debug/mot17-kalman-tracker/blob/v1.1.0/CHANGELOG.md)|`results/recovery.mp4`|
 
-Python 3.11, static HTTP, no runtime packages. Run from this directory.
+将导航仓库的 v1.0.0、其余五个仓库的 v1.1.0 与网站仓库放在同一父目录，执行 `python tools/materials.py` 核对文件与链接。安装 Edge 和可由 Node.js 加载的 playwright-core 后，执行 `node tools/run.cjs materials` 检查延迟加载、连续加速播放和下载。
+
+## 复现
+
+Python 3.11 或更高版本直接运行以下命令，打开[本机页面](http://127.0.0.1:8427/)。
 
 ```sh
 python tools/verify.py
+node lab/numeric.test.cjs
 python -m http.server 8427 --bind 127.0.0.1
 ```
 
-Open [localhost](http://127.0.0.1:8427/). Use the controls or focus the document and press Space or the arrow keys. To rebuild in a clean copy, pass the verified simulation output directory and the development study directory whose children are clean, dark, sparse and joint.
+浏览器回归需要 Edge 和可由 Node 解析的 playwright-core。以下命令依次运行，每项站点测试自行启动本机服务，截图写入 output/。回归用例包含故意损坏摘要、断网和表格解析失败的检查。
 
 ```sh
+node lab/browser.test.cjs
+node tools/run.cjs navigation
+node tools/run.cjs browser-check
+node tools/run.cjs capture
+ffmpeg -framerate 5 -i output/playwright/movie%03d.png -vf tpad=stop_mode=clone:stop_duration=1 -c:v libx264 -pix_fmt yuv420p -preset fast -crf 17 -movflags +faststart replay.mp4
+```
+
+录制脚本生成 109 张视图，编码后保留末帧一秒。将 movie031.png 复制为 contact.png。若有原始实验目录，可以在干净副本中重建数据。保留 JSON 原始字节以验证摘要。
+
+```sh
+python tools/navigation.py
 python tools/export.py MATRIX_DIRECTORY
 python tools/check.py MATRIX_DIRECTORY
 python tools/counts.py DEVELOPMENT_SEQUENCE_DIRECTORY
 python tools/paired.py
 ```
 
-The second command independently samples three frames per file with seed 10127. [Manifest](data/index.json) lists original and compact SHA-256 values. Keep data files byte-exact. A new experiment also requires updating the narrative, version links and video.
+独立校验以种子 10127 每文件抽三帧。开发序列目录下应有 clean、dark、sparse 和 joint。配对表从同级 robust-multisensor-tracking 的 results/tracking-v1 和 configs 读取，逐一核对 105 个差值。更新实验后应同步更新结论、摘要、链接和视频。
 
-For browser checks, use Playwright CLI 0.1.26 with Edge installed. Test output is written under output/playwright. The two error-path injections intentionally trigger a digest mismatch and aborted requests. Capture writes 109 screenshots of the live BEV and state charts. FFmpeg encodes them at 5 fps, holding the last frame for a second. Copy movie031.png to contact.png for the still.
+## 来源
 
-```sh
-npx --yes --package @playwright/cli@0.1.26 playwright-cli open http://127.0.0.1:8427/ --browser msedge
-npx --yes --package @playwright/cli@0.1.26 playwright-cli run-code --filename=tools/browser-check.js
-npx --yes --package @playwright/cli@0.1.26 playwright-cli goto http://127.0.0.1:8427/
-npx --yes --package @playwright/cli@0.1.26 playwright-cli run-code --filename=tools/capture.js
-ffmpeg -framerate 5 -i output/playwright/movie%03d.png -vf tpad=stop_mode=clone:stop_duration=1 -c:v libx264 -pix_fmt yuv420p -preset fast -crf 17 -movflags +faststart replay.mp4
-```
-
-The paired table builder reads the sibling robust-multisensor-tracking repository's results/tracking-v1 and configs directories. It checks all 105 condition-by-sequence differences against the summary. The browser test additionally injects an invalid paired table to verify the written report remains usable.
-
-## 来源 / Sources
-
-2026-12-17 · [KITTI Tracking](https://www.cvlibs.net/datasets/kitti/eval_tracking.php), Geiger et al., [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/). Only study counts, scores and hashes are exported. No KITTI pixels, point clouds, coordinates, identities or annotation files are included. The embedded video, still and replay clips come from the project's own scripted box simulator. Their frame sources are listed in data/index.json. No third-party model is served. No additional license is granted here.
-
-本人确定方向与验收目标，Codex 参与实现、数据导出、文字和浏览器检查。The owner set the scope and acceptance criteria. Codex assisted with implementation, data export, writing and browser checks.
+[KITTI Tracking](https://www.cvlibs.net/datasets/kitti/eval_tracking.php)，Geiger 等，[CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/)。仅提供衍生预测、计数、分数与摘要。本站未分发第三方模型，未额外授予许可。

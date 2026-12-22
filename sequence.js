@@ -18,7 +18,7 @@
       svg += '<text x="14" y="26" font-weight="bold" fill="'+ink+'">'+method+'</text><text x="285" y="26" text-anchor="end">z ↑ · x → (m)</text>';
       for (let z=0; z<=50; z+=10) svg += '<path stroke="#38505b" d="M42 '+Y(z)+'h226"/><text x="10" y="'+(Y(z)+5)+'">'+z+'</text>';
       for (const x of [-15,0,15]) svg += '<path stroke="#38505b" d="M'+X(x)+' 48v250"/><text x="'+X(x)+'" y="323" text-anchor="middle">'+x+'</text>';
-      let label = t("无目标轨迹","No focus track");
+      let label = "无目标轨迹";
       for (const [id,x,z,miss] of rows[index]) {
         const color = id === focus ? ink : "#a2b3c3";
         const points = [];
@@ -44,7 +44,7 @@
       $("realPlots").innerHTML=plot("F",i)+plot(gap?"F24":"QI",i);
       $("realPrev").disabled=i===0;
       $("realNext").disabled=i===50;
-      status.textContent=gap ? t("第 20–39 帧断流。第 40 帧 F24 找回 ID 2，F 在第 40 帧已创建 ID 12，第 42 帧才首次与真值匹配（IoU ≥ 0.25）。","No input on frames 20–39. F24 recovers ID 2 on frame 40. F creates ID 12 on frame 40. Its first ground-truth match (IoU ≥ 0.25) comes on frame 42.") : t("第 2 帧两组都更新了 ID 1。只有 F 达到 0.25 的诊断阈值。","Both update ID 1 on frame 2. Only F clears the 0.25 diagnostic threshold.");
+      status.textContent=gap ? "第 20–39 帧断流。第 40 帧 F24 找回 ID 2，F 在第 40 帧已创建 ID 12，第 42 帧才首次与真值匹配（IoU ≥ 0.25）。" : "第 2 帧两组都更新了 ID 1。只有 F 达到 0.25 的诊断阈值。";
       p.set("road",mode.value); p.set("scan",String(i)); sync();
     }
     mode.onchange=()=>{slider.value=mode.value==="joint"?2:40;draw();};
@@ -54,6 +54,6 @@
     draw();
     $("realControls").hidden=false;
   } catch {
-    status.textContent=t("无法核实序列数据。请查看下方案例。","Could not verify the sequence. See the case notes below.");
+    status.textContent="无法核实序列数据。请查看下方案例。";
   }
 })();
