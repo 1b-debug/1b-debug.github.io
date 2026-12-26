@@ -1,0 +1,57 @@
+:root{color-scheme:light;--paper:#f1f5f4;--card:#fff;--ink:#132f43;--muted:#496373;--edge:#ccdcdb;--accent:#056a61;--base:#af450c;--fill:#e3f4ef}
+:root[data-mode=dark]{color-scheme:dark;--paper:#0a1822;--card:#102635;--ink:#e9f4f7;--muted:#b5cdd6;--edge:#304e5e;--accent:#62e4cc;--base:#ffaf73;--fill:#173c40}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,header{width:min(1150px,94%);margin:auto}
+header,.intro,.heading,.legend,.controls,label{display:flex;align-items:center;gap:12px}
+header{height:66px;border-bottom:1px solid var(--edge)}
+header a:first-child{font-size:20px;font-weight:750;padding-right:12px;border-right:1px solid var(--edge)}
+a{color:var(--accent);text-underline-offset:4px}
+header a{text-decoration:none}
+header button{margin-left:auto}
+button,select{border:1px solid var(--edge);border-radius:7px;background:var(--card);color:var(--ink);min-height:42px;padding:6px 11px;font:inherit;cursor:pointer}
+button:hover,select:hover{border-color:var(--accent)}
+:focus-visible{outline:3px solid var(--base);outline-offset:2px}
+.intro,.heading,label{justify-content:space-between}
+.intro{margin:26px 0 20px;flex-wrap:wrap}
+.intro span,#explain{background:var(--fill);color:var(--accent);padding:8px 12px;border-radius:6px}
+small{color:var(--accent);font-weight:600}
+h1,h2,p{margin:0}
+h1{font-size:clamp(22px,3vw,34px);letter-spacing:-.025em}
+h2{font-size:18px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 346px;gap:16px;align-items:start}
+section,details{border:1px solid var(--edge);border-radius:12px;background:var(--card);padding:20px;min-width:0}
+.legend,.heading span,.intro span,.side,details{font-size:14px}
+.legend{gap:6px 18px;flex-wrap:wrap;margin:8px 0;color:var(--muted)}
+.legend b:first-child{color:var(--ink)}
+.legend b:before{content:"";display:inline-block;vertical-align:middle;width:16px;border-top:3px solid;margin-right:6px}
+.legend b:first-child:before{border-top-style:dashed}
+.legend b:nth-child(2),tbody tr:first-child{color:var(--base)}
+.legend b:nth-child(3),tbody tr:last-child,strong{color:var(--accent)}
+.legend span:before{content:"";display:inline-block;margin-right:5px;width:15px;height:9px;border-radius:50%;background:var(--fill);border:1px solid var(--accent)}
+svg{display:block;width:100%;height:clamp(250px,33vh,360px);margin:6px 0 12px;overflow:hidden}
+svg text{fill:var(--muted);font-size:12px}
+#chart{height:124px}
+#frame{flex:1;min-width:40px;height:36px;accent-color:var(--accent)}
+#play{background:var(--accent);color:var(--card);border-color:transparent;min-width:65px}
+.side h2{margin-bottom:14px}
+label{color:var(--muted);margin:9px 0}
+label select{width:61%;padding:5px}
+table{border-collapse:collapse;width:100%;margin:20px 0 14px}
+caption{text-align:left;font-weight:700}
+td,th{text-align:right;border-bottom:1px solid var(--edge);padding:7px 0}
+td:first-child,th:first-child{text-align:left}
+th{color:var(--muted);font-weight:500}
+td{font-weight:650}
+details{margin:16px 0 40px}
+summary{cursor:pointer;color:var(--accent);font-weight:700}
+details p{margin:12px 0}
+#status{color:var(--base)}
+.films{margin:20px 0 48px}
+.films>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:22px}
+.films article{min-width:0}
+.films video{display:block;width:100%;aspect-ratio:16/9;background:#081a25;border-radius:8px}
+.films h3{font-size:16px;margin:14px 0 9px}
+.films p,.films a{font-size:14px;margin:10px 0}
+@media(max-width:850px){.layout{grid-template-columns:1fr}section,details{padding:14px}.intro{gap:5px;margin:14px 0}.side{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px}.side h2,table,#explain{grid-column:1/-1}label{margin:0}.side h2{margin:0 0 5px}}
+@media(max-width:650px){.side{grid-template-columns:1fr}.heading,.controls,header{gap:6px;font-size:14px}header a:first-child{padding-right:6px;font-size:16px}button,select{padding:4px 7px}#play{min-width:48px}.legend,.heading span{font-size:12px}.legend{column-gap:10px}.controls{flex-wrap:wrap}#frame{order:-1;flex-basis:100%;margin:0}#speed{margin-left:auto}h2{font-size:16px}#map{height:245px}#clock{font-size:13px}}

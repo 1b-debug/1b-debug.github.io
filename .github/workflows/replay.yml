@@ -22,3 +22,5 @@ jobs:
       - run: node --check navigation.js
       - run: node --check scene.js
       - run: node lab/numeric.test.cjs
+      - run: node --check localization/view.js
+      - run: node localization/verify.cjs

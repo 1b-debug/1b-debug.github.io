@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>定位误差实验台 · 1b-debug</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="view.css">
+<script defer src="view.js"></script>
+</head>
+<body>
+<header><a href="../">1b-debug</a><a href="../lab/">在线实验室</a><button id="theme">切换主题</button></header>
+<main>
+<div class="intro"><div><small>状态估计　 /　 平面定位</small>
+<h1>多迭代几步，定位会更准吗？</h1></div><span>预录仿真　·　种子 8201</span></div>
+<p id="status" role="status">正在读取 32 组条件…</p>
+<div id="bench" hidden>
+<div class="layout">
+<section class="plot">
+<div class="heading"><h2>平面轨迹 <small>米</small></h2><strong id="clock"></strong></div>
+<div class="legend"><b>真值</b><b>EKF 基准</b><b id="label"></b><span>95% 位置椭圆</span></div>
+<svg id="map" role="img" aria-label="水平与竖直坐标均为米，位置椭圆表示所选方法的局部不确定性"></svg>
+<div class="heading"><h2>位置误差 <small>米</small></h2><span>阴影为连续 6 帧缺测</span></div>
+<svg id="chart" role="img" aria-label="整段误差曲线及当前采样时刻"></svg>
+<div class="controls">
+<button id="play">播放</button><button id="reset">复位</button>
+<input id="frame" aria-label="采样帧" min="0" max="49" type="range" value="0">
+<select id="speed" aria-label="播放倍率"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+</div>
+</section>
+<section class="side"><h2>同一观测，两种估计</h2>
+<label>对照方法<select id="method">
+<option value="scaled">归一化回溯</option><option value="search">回溯</option><option value="fixed2">固定两步</option><option value="fixed4">固定四步</option><option value="ckf">CKF</option><option value="sqrt">平方根 CKF</option><option value="ukf">UKF</option><option value="pf">粒子滤波</option></select></label>
+<label>运动模型<select id="model"><option value="diff">室内差速</option><option value="car">单轨车辆</option></select></label>
+<label>初值标准差<select id="hard"><option value="1">0.70 m / 0.40 rad</option><option value="0">0.12 m / 0.08 rad</option></select></label>
+<label>地标几何<select id="repeat"><option value="1">近点重复</option><option value="0">三点轮换</option></select></label>
+<label>转向输入<select id="turn"><option value="1">原幅值</option><option value="0">四分之一</option></select></label>
+<label>观测标准差<select id="noise"><option value="1">0.12 m / 0.045 rad</option><option value="2">0.24 m / 0.090 rad</option></select></label>
+<table><caption>位置误差（米）</caption>
+<thead><tr><th>方法</th><th>当前</th><th>全段 RMSE</th></tr></thead>
+<tbody id="numbers"></tbody></table>
+<p id="explain"></p>
+</section>
+</div>
+<details><summary>如何读图与复算</summary>
+<p>先切换固定两步与四步，比较整段位置均方根误差，再缩小初值标准差。转向幅值和近点重复会影响非线性与可观测性，不单独决定难度。每组输入都与 EKF 配对，切换参数时保留采样时刻。复位返回第一个采样点。</p>
+<p>每 0.1 秒一次采样，共 50 帧。第 32 至 37 帧只做预测。椭圆由所选方法的二维位置协方差和 5.99146 的卡方阈值计算，依赖局部高斯近似，不能保证单条轨迹有 95% 的点落在其中。曲线展示完整轨迹，算法按时间顺序更新。</p>
+<p>数据取自 formal02 首个种子，含 32 种条件与 9 种方法。坐标保留六位小数，图中数值从导出坐标计算。单种子用于观察现象，不能替代全样本统计。</p>
+<a href="records.json" download>下载回放数据</a>　<a href="https://github.com/1b-debug/robotics-state-estimation">研究仓库 ↗</a></details>
+</div>
+<section class="films">
+<h2>全样本结果</h2>
+<p>在 32 个独立种子、每个种子 32 组条件下，归一化回溯比 EKF 平均降低 18.09 mm 的位置 RMSE，95% 配对区间为降低 8.69 至 29.48 mm。平均单步耗时增加约 81%。单条回放的变化方向可能不同。</p>
+<p><a href="https://github.com/1b-debug/robotics-state-estimation/blob/v1.2.0/docs/study/study.pdf">研究稿与真实测距反例 ↗</a>　<a href="https://github.com/1b-debug/robotics-state-estimation/blob/v1.2.0/docs/planar-study.md">完整复算步骤 ↗</a></p>
+</section>
+<section class="films">
+<h2>两组对照 <small>每段 36 秒 · 无声，含中文字幕</small></h2>
+<div>
+<article>
+<h3>差速机器人 · 观测中断</h3>
+<video controls playsinline preload="none" poster="diff.jpg" src="diff.mp4" aria-label="六帧缺测前后的位置误差，文字说明见下方"></video>
+<p>3.2 至 3.7 秒仅靠运动模型预测。缩小先验和初始扰动后，回溯与 EKF 的全段误差仅差约 1 毫米。</p>
+<a href="diff.mp4" download>下载差速回放 ↓</a>
+</article>
+<article>
+<h3>单轨车辆 · 终点误差的局限</h3>
+<video controls playsinline preload="none" poster="car.jpg" src="car.mp4" aria-label="不同初始误差下的迭代反例，文字说明见下方"></video>
+<p>窄先验下，回溯的终点误差为 28 毫米，低于 EKF 的 44 毫米。但全段 RMSE 为 83.7 毫米，高于 EKF 的 74.4 毫米。</p>
+<a href="car.mp4" download>下载车辆回放 ↓</a>
+</article>
+</div>
+</section>
+</main>
+</body></html>

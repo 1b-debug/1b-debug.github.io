@@ -1,5 +1,7 @@
 # 1b-debug · 移动机器人感知与控制
 
+[定位误差实验台](https://1b-debug.github.io/localization/) 提供 32 组条件、9 种方法与两段中文仿真视频。数据来自状态估计 formal02 的首个种子 8201。页面按保存的轨迹计算误差，未在浏览器中重新运行估计器。坐标为米，采样周期 0.1 秒。复核数据可执行 `node localization/verify.cjs`。[研究稿与复算](https://github.com/1b-debug/robotics-state-estimation/tree/v1.2.0/docs/study) 给出全样本统计和失败分母。
+
 [中文首页](https://1b-debug.github.io/) · [八项在线实验](https://1b-debug.github.io/lab/) · [真实序列逐帧对照](https://1b-debug.github.io/?road=both20&scan=40#sequence) · [汇入失败回放](https://1b-debug.github.io/?frame=31&scene=merge&condition=normal&a=O&b=F#demo) · [技术报告](https://1b-debug.github.io/#publications)
 
 ## 仿真导航与在线实验
