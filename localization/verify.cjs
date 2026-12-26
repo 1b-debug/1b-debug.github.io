@@ -24,4 +24,15 @@ for(const [key,cell] of Object.entries(data.cells)){
     }
   }
 }
-console.log('32 组、288 条轨迹、14400 个位置及二维协方差通过')
+const html=fs.readFileSync(require.resolve('./index.html'),'utf8')
+function example(model,method){
+  const c=data.cells[model+'-0-1-1-1']
+  const error=c.tracks[method].map(([x,y],i)=>1000*Math.hypot(x-c.truth[i][0],y-c.truth[i][1]))
+  return {last:Math.round(error.at(-1)),rms:Math.sqrt(error.reduce((a,x)=>a+x*x,0)/error.length)}
+}
+const diff=Math.abs(example('diff','ekf').rms-example('diff','scaled').rms)
+const a=example('car','scaled'), b=example('car','ekf')
+assert(html.includes('归一化回溯与 EKF 的全段 RMSE 相差约 '+diff.toFixed(1)+' 毫米'))
+assert(html.includes('归一化回溯的终点误差为 '+a.last+' 毫米，低于 EKF 的 '+b.last+' 毫米'))
+assert(html.includes('全段 RMSE 为 '+a.rms.toFixed(1)+' 毫米，高于 EKF 的 '+b.rms.toFixed(1)+' 毫米'))
+console.log('32 组、288 条轨迹、14400 个位置及二维协方差、影片配文通过')

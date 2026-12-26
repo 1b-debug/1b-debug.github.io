@@ -60,13 +60,13 @@
 <article>
 <h3>差速机器人 · 观测中断</h3>
 <video controls playsinline preload="none" poster="diff.jpg" src="diff.mp4" aria-label="六帧缺测前后的位置误差，文字说明见下方"></video>
-<p>3.2 至 3.7 秒仅靠运动模型预测。缩小先验和初始扰动后，回溯与 EKF 的全段误差仅差约 1 毫米。</p>
+<p>3.2 至 3.7 秒仅靠运动模型预测。缩小先验和初始扰动后，归一化回溯与 EKF 的全段 RMSE 相差约 0.4 毫米。</p>
 <a href="diff.mp4" download>下载差速回放 ↓</a>
 </article>
 <article>
 <h3>单轨车辆 · 终点误差的局限</h3>
 <video controls playsinline preload="none" poster="car.jpg" src="car.mp4" aria-label="不同初始误差下的迭代反例，文字说明见下方"></video>
-<p>窄先验下，回溯的终点误差为 28 毫米，低于 EKF 的 44 毫米。但全段 RMSE 为 83.7 毫米，高于 EKF 的 74.4 毫米。</p>
+<p>窄先验下，归一化回溯的终点误差为 28 毫米，低于 EKF 的 44 毫米。但全段 RMSE 为 83.3 毫米，高于 EKF 的 74.4 毫米。</p>
 <a href="car.mp4" download>下载车辆回放 ↓</a>
 </article>
 </div>
