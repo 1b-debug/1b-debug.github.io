@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="同一路线、同一组扰动，比较名义与自适应模型预测控制的轨迹、误差、输入限幅和求解回退。">
+  <title>运动控制回放 · 1b-debug</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23076861' d='M2 3h9v34H2zm13 0h9v12h13v22H15zm9 20v6h5v-6z' fill-rule='evenodd'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="view.css">
+  <script defer src="view.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到实验</a>
+<header>
+  <a class="brand" href="../"><svg width="26" height="26" viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M2 3h9v34H2zm13 0h9v12h13v22H15zm9 20v6h5v-6z"/></svg>1b-debug</a>
+  <a href="../lab/">在线实验室</a>
+  <a class="filmLink" href="#films">案例视频</a>
+  <button id="theme" hidden>切换主题</button>
+</header>
+<main id="main">
+  <div class="intro">
+    <div>
+      <p class="eyebrow">运动控制　/　双底盘跟踪</p>
+      <h1>转弯时，谁更贴近参考线？</h1>
+    </div>
+    <p>比较名义与自适应模型预测控制（MPC）。两者使用相同的路线、初始位姿和侧向扰动。切换一项设置，观察误差和控制量如何变化。</p>
+  </div>
+  <noscript><p>交互回放需要启用 JavaScript。下方视频、说明和源文件仍可查看。</p></noscript>
+  <div id="waiting" hidden>
+    <p id="status" role="status">正在读取 32 组仿真条件…</p>
+    <button id="retry" hidden>重新读取</button>
+    <a href="https://1b-debug.github.io/control/">访问在线回放</a>
+  </div>
+  <div id="bench" hidden>
+    <form id="settings" aria-label="回放条件">
+      <fieldset><legend>底盘</legend><div>
+        <label><input type="radio" name="model" value="car" checked><span>车辆</span></label>
+        <label><input type="radio" name="model" value="diff"><span>差速</span></label>
+      </div></fieldset>
+      <fieldset><legend>误差权重 w</legend><div>
+        <label><input type="radio" name="weight" value="1" checked><span>1</span></label>
+        <label><input type="radio" name="weight" value="3"><span>3</span></label>
+      </div></fieldset>
+      <fieldset><legend>预测时域</legend><div>
+        <label><input type="radio" name="horizon" value="6"><span>0.6 秒</span></label>
+        <label><input type="radio" name="horizon" value="10" checked><span>1 秒</span></label>
+      </div></fieldset>
+      <fieldset><legend id="geometryLabel">轴距偏差</legend><div>
+        <label><input type="radio" name="geometry" value="0"><span>0%</span></label>
+        <label><input type="radio" name="geometry" value="15" checked><span>+15%</span></label>
+      </div></fieldset>
+      <fieldset><legend>执行延迟</legend><div>
+        <label><input type="radio" name="delay" value="0"><span>0 ms</span></label>
+        <label><input type="radio" name="delay" value="3" checked><span>300 ms</span></label>
+      </div></fieldset>
+    </form>
+    <section class="workspace" aria-label="同步回放">
+      <div class="meta">
+        <strong>预录仿真 <small>· 种子 301</small></strong>
+        <div class="key"><span class="ref">参考</span><span class="base">名义 MPC</span><span class="adapt">自适应 MPC</span></div>
+      </div>
+      <div class="plots">
+        <div class="plane">
+          <div class="row"><h2>平面轨迹 <small>米</small></h2><span class="phase" id="phase"></span></div>
+          <svg id="map" role="img" aria-label="等比例世界坐标轨迹。空心方框标记同一时刻的参考位置，箭头表示行驶方向。"></svg>
+          <p id="poses"></p>
+        </div>
+        <div class="signals">
+          <div class="row"><h2>横向误差 <small>米</small></h2><span class="band">侧扰 3–9 秒</span></div>
+          <div class="readings"><span id="crossA" class="base"></span><span id="crossB" class="adapt"></span></div>
+          <svg class="signal" id="error" role="img" aria-label="参考坐标系中的横向误差，正值表示偏左。横轴为仿真时间，单位秒。"></svg>
+          <div class="row"><h2>执行输入</h2><select id="channel" aria-label="执行输入曲线">
+            <option value="u">转角 · rad</option>
+            <option value="v">速度 · m/s</option>
+            <option value="left">左轮 · m/s</option>
+            <option value="right">右轮 · m/s</option>
+          </select></div>
+          <div class="readings"><span id="actA" class="base"></span><span id="actB" class="adapt"></span></div>
+          <svg class="signal" id="input" role="img" aria-label="执行输入与参考值。横轴为仿真时间，单位秒。红色虚线表示硬限幅。"></svg>
+        </div>
+      </div>
+      <div class="transport">
+        <div class="buttons">
+          <button id="play" type="button">播放</button>
+          <button id="prev" type="button" aria-label="上一帧" title="上一帧"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4v12m12-12L7 10l9 6Z"/></svg></button>
+          <button id="next" type="button" aria-label="下一帧" title="下一帧"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 4v12M4 4l9 6-9 6Z"/></svg></button>
+          <button id="reset" type="button" title="回到第一帧，保留参数">重置</button>
+        </div>
+        <input type="range" id="frame" min="0" max="119" value="0" step="1" aria-label="仿真帧" aria-describedby="scrubHint">
+        <span id="clock"></span>
+        <select id="speed" aria-label="播放速度"><option value="0.5">0.5 倍</option><option value="1" selected>1 倍</option><option value="2">2 倍</option></select>
+      </div>
+    </section>
+    <p class="hint" id="scrubHint">拖动时间轴、按方向键或点选曲线定位。每帧为执行 0.1 秒后的状态，播放时只对游标和图标做插值。切换参数会暂停并保留时刻。</p>
+    <section class="results">
+      <div class="row"><h2>整段对照 <small>12 秒 · 120 帧</small></h2><button id="defaults">恢复默认参数</button></div>
+      <p id="contrast" role="status"></p>
+      <div class="split">
+        <table id="metrics">
+          <caption>完整轨迹指标</caption>
+          <thead><tr><th scope="col">指标</th><th scope="col" class="base">名义</th><th scope="col" class="adapt">自适应</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div class="diagnostics">
+          <h3>求解与执行</h3>
+          <p id="eventsInfo"></p>
+          <div class="eventControls">
+            <button id="jump">定位下次回退</button>
+            <button id="peak">定位最大横误差</button>
+            <button id="example" hidden>切换到有回退的参数组</button>
+          </div>
+          <div class="eventBox">
+            <strong id="eventClock"></strong>
+            <p id="eventA"></p><p id="eventB"></p>
+          </div>
+          <p class="hint">误差图上沿的三角标记表示求解回退，输入图下沿的短线表示任一方法触及静态限幅。回退时维持队尾指令，空队列时保持上次执行量。有延迟时，本拍请求会在后续帧执行。</p>
+        </div>
+      </div>
+      <details>
+        <summary>查看当前帧的位姿与输入明细</summary>
+        <table id="sample">
+          <caption>当前帧的仿真记录</caption>
+          <thead><tr><th scope="col">变量</th><th scope="col" class="base">名义</th><th scope="col" class="adapt">自适应</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </details>
+      <details open>
+        <summary>实验条件与读图说明</summary>
+        <p id="conditions"></p>
+        <p id="limits"></p>
+        <p>箭头标出仿真真值的坐标和航向，图标大小不代表车身尺寸。两条路径重合时，可对照横向误差曲线。正值表示位于同一时刻参考航向的左侧。灰色虚线是参考，红色虚线是静态输入边界。参考允许超限，用于观察执行约束的影响。</p>
+        <p>两种方法都会提前推演队列。自适应方法还从过去的执行输入和位姿变化估计转向响应与平移扰动。提高 w 会同时加重横向和航向偏差的代价。比较误差时也要核对平均速度、触限帧数和求解回退。</p>
+        <p>周期 P95 表示 95% 的控制周期所用时间不超过该数值。统计包括决策、求解和队列更新，不含仿真更新和写盘。计时来自生成数据的电脑，与浏览器帧率无关。</p>
+        <p>本页只切换已计算的开发样例，不向设备发送指令。结果限于种子 301 的运动学仿真，不代表正式留出统计、实车性能或安全保证。</p>
+        <p id="source"></p>
+        <a href="records.json" download>下载 64 条回放数据 ↓</a>
+      </details>
+    </section>
+  </div>
+  <section id="films">
+    <h2>案例视频</h2>
+    <p>每段 36 秒。先看正式试验中两种方法的轨迹，再用开发编号 301 把跟踪权重从 1 调到 3，最后回到正式试验，查看没能完成跟踪的案例。画面标明数据来源和播放倍率。</p>
+    <div class="videos">
+      <figure>
+        <video controls playsinline preload="none" poster="car.jpg" src="car.mp4" aria-label="车辆跟踪仿真">请使用下方视频链接。</video>
+        <figcaption>车辆跟踪 <a href="car.mp4">打开视频 ↗</a></figcaption>
+        <p>编号 5104 的横向误差从 201 降至 71 毫米。开发回放中，提高权重反而让误差增加。最后看 5139，在超限转弯和侧扰换向时，两条轨迹明显分离。</p>
+      </figure>
+      <figure>
+        <video controls playsinline preload="none" poster="diff.jpg" src="diff.mp4" aria-label="差速跟踪仿真">请使用下方视频链接。</video>
+        <figcaption>差速跟踪 <a href="diff.mp4">打开视频 ↗</a></figcaption>
+        <p>编号 5111 的横向误差从 50 降至 16 毫米。开发回放中，提高权重让误差下降。最后看 5134，在超限组合下，自适应方案的误差反而更大。</p>
+      </figure>
+    </div>
+  </section>
+</main>
+<footer>
+  <a href="https://github.com/1b-debug/vehicle-path-tracking/blob/v1.2.0/docs/study/study.pdf">研究稿 PDF ↗</a>
+  <a href="https://github.com/1b-debug/vehicle-path-tracking/blob/v1.2.0/docs/prediction.md">控制器推导 ↗</a>
+  <a href="https://github.com/1b-debug/vehicle-path-tracking/releases/tag/v1.2.0">复现材料 v1.2.0 ↗</a>
+  <a href="../lab/">返回实验室</a>
+</footer>
+</body>
+</html>

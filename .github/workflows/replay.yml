@@ -24,3 +24,5 @@ jobs:
       - run: node lab/numeric.test.cjs
       - run: node --check localization/view.js
       - run: node localization/verify.cjs
+      - run: node --check control/view.js
+      - run: node control/verify.cjs 75926af1e74cbab035efbff44e3ab3d2f04e9ba57b2e06896d44e9b1be7c466c
