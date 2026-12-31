@@ -53,7 +53,7 @@
     <div id="repeat">
       <div><small>在线实验室　/　八项教学计算</small><h2>改变参数，看轨迹如何变化</h2>
       <p>从卡尔曼滤波、粒子定位到路径规划与差速跟踪。调整观测噪声，比较两种导航策略的净空和耗时。</p></div>
-      <div class="actions"><a class="cta" href="lab/">开始实验 ↗</a><a href="localization/">定位误差回放 ↗</a><a href="control/">运动控制回放 ↗</a><a href="data/m01.json" download>下载导航记录 ↓</a><a href="https://github.com/1b-debug/autonomous-robot-navigation/tree/v1.0.0">导航复现 ↗</a></div>
+      <div class="actions"><a class="cta" href="lab/">开始实验 ↗</a><a href="localization/">定位误差回放 ↗</a><a href="control/">运动控制回放 ↗</a><a href="indoor/">室内检测对照 ↗</a><a href="data/m01.json" download>下载导航记录 ↓</a><a href="https://github.com/1b-debug/autonomous-robot-navigation/tree/v1.0.0">导航复现 ↗</a></div>
     </div>
     <section id="fusion">
       <div><small>研究方向　/　多传感器融合</small><h2>传感器退化时，<br>自适应融合更稳吗？</h2>
@@ -362,6 +362,8 @@
       <article id="detection-film">
         <div>
           <h3>小目标检测</h3>
+          <p>另一个实验只看室内的人和椅子。331 张留出图上，YOLOX-Tiny 比 Nano 高 8.32 个 AP 点。只微调末层后，两者平均 AP 均略降。</p>
+          <div class="actions"><a href="indoor/">调阈值，看漏检与误报 ↗</a></div>
           <p>COCO 2017 历史实验中，三个种子各训练 3,000 步。加入步长为 4 的分支后，小目标 AP 平均下降 0.078 点。充分训练后的效果仍未知。</p>
           <div class="actions">
             <a href="https://github.com/1b-debug/coco2017-scratch-detector/blob/v1.1.0/docs/report.md">技术报告 ↗</a>

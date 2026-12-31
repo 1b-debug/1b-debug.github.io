@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="回放 YOLOX Nano 与 Tiny 的 100 张同图部署实测，查看三种推理后端的时延，并在独立的完整划分上核对迁移学习表现。">
+  <title>室内目标检测 · 1b-debug</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23076861' d='M2 3h9v34H2zm13 0h9v12h13v22H15zm9 20v6h5v-6z' fill-rule='evenodd'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="view.css">
+  <noscript><style>#loading,nav a[href="#transfer"] {display:none}</style></noscript>
+  <script defer src="data.js"></script>
+  <script defer src="view.js"></script>
+</head>
+<body>
+<a href="#main" class="skip">跳到实验</a>
+<header>
+  <a href="../" class="brand"><svg width="26" height="26" aria-hidden="true" viewBox="0 0 40 40"><path fill="currentColor" fill-rule="evenodd" d="M2 3h9v34H2zm13 0h9v12h13v22H15zm9 20v6h5v-6z"/></svg>1b-debug</a>
+  <nav aria-label="实验导航"><a href="../lab/">在线实验室</a><a href="#transfer">迁移对照</a><a href="#films">案例视频</a></nav>
+  <button id="theme" hidden>切换主题</button>
+</header>
+<main id="main">
+  <div class="intro">
+    <div><p class="eyebrow">室内目标检测　/　YOLOX</p><h1>同一张图，推理要多久？</h1></div>
+    <p>切换模型、后端和精度，逐张比较耗时。再用完整测试集检查，只微调分类末层后，人和椅子的检测表现怎么变。</p>
+  </div>
+  <noscript><p class="alert">交互实验需要 JavaScript。可直接查看下方视频和复现资料。</p></noscript>
+  <p id="loading" role="status" class="note">正在读取实验记录。若长时间未显示，请检查 data.js 和 view.js 是否完整，或查看下方案例视频。</p>
+  <div id="fault" role="alert" class="alert" hidden>
+    <strong>无法读取完整实验记录</strong>
+    <p>请检查 data.js 是否与本页放在一起。下方视频与方法说明仍可查看。</p>
+    <button id="retry">重新加载</button>
+  </div>
+  <section class="panel" id="deploy" aria-labelledby="titleDeploy" hidden>
+    <div class="heading">
+      <div><p class="eyebrow">01　/　部署回放</p><h2 id="titleDeploy">单张端到端时延</h2></div>
+      <span class="stamp">预录实测 · 100 张同序样本</span>
+    </div>
+    <div class="controls">
+      <label>预训练模型<select id="model"><option value="nano">YOLOX Nano</option><option value="tiny">YOLOX Tiny</option></select></label>
+      <label>推理后端与设备<select id="mode">
+        <option value="torch-cpu">PyTorch · CPU</option>
+        <option value="torch-cuda">PyTorch · GPU</option>
+        <option value="ort-cpu">ONNX Runtime · CPU</option>
+        <option value="ort-cuda" selected>ONNX Runtime · GPU</option>
+        <option value="trt">TensorRT · GPU</option>
+      </select></label>
+      <label>数值精度<select id="bits"><option value="32">FP32</option><option value="16">FP16</option></select></label>
+      <label>时延预算<select id="budget"><option value="16.67">16.67 ms</option><option value="33.33">33.33 ms</option><option value="50" selected>50 ms</option><option value="100">100 ms</option></select></label>
+    </div>
+    <div class="metrics">
+      <div><span>P95 时延</span><strong id="p95"></strong><span id="delta"></span></div>
+      <div><span>预算内样本</span><strong id="within"></strong><span id="verdict"></span></div>
+      <div><span>串行吞吐</span><strong id="fps"></strong><span>按平均总耗时换算</span></div>
+      <div><span>部署子集 AP</span><strong id="ap"></strong><span id="apDelta"></span></div>
+    </div>
+    <div class="workbench">
+      <figure class="trace">
+        <div class="chartHead"><h3>逐张耗时 <span>ms · 对数轴</span></h3><div class="legend">
+          <span class="chosen">当前路径</span><span class="ref">CPU 基准</span><span class="limit">预算</span>
+        </div></div>
+        <div id="plot"></div>
+        <figcaption id="plotCaption">横轴为随机抽样顺序。虚线基准使用相同模型的 PyTorch CPU FP32。滑动下方进度条可查看每张图的精确数值。</figcaption>
+      </figure>
+      <aside aria-labelledby="instant">
+        <div class="chartHead"><h3 id="instant">当前样本</h3><span id="sample"></span></div>
+        <div class="readout"><strong id="total"></strong><span id="baseline"></span></div>
+        <div class="stack" aria-hidden="true"><i id="barPre"></i><i id="barInfer"></i><i id="barPost"></i></div>
+        <dl class="stages">
+          <div><dt>预处理</dt><dd id="pre"></dd></div>
+          <div><dt>推理及复制</dt><dd id="infer"></dd></div>
+          <div><dt>后处理</dt><dd id="post"></dd></div>
+        </dl>
+        <table class="instant"><caption>本张检测计数 · 阈值 0.25</caption>
+          <thead><tr><th scope="col">对象</th><th scope="col">命中</th><th scope="col">误检</th><th scope="col">漏检</th></tr></thead>
+          <tbody id="frameCounts"></tbody>
+        </table>
+      </aside>
+    </div>
+    <div class="transport">
+      <button class="primary" id="play" aria-controls="plot">开始回放</button>
+      <button id="reset">重置</button>
+      <label class="seek">样本序号<input id="seek" type="range" min="1" max="100" step="1" value="1" aria-describedby="plotCaption"></label>
+      <label>回放速度<select id="pace"><option value="2">2 张/秒</option><option value="5" selected>5 张/秒</option><option value="10">10 张/秒</option></select></label>
+      <button id="slow">定位最慢样本</button>
+    </div>
+    <p id="runStatus" class="note" role="status"></p>
+    <details>
+      <summary>检查各阶段分位数、内存与同精度后端</summary>
+      <div class="tables">
+        <div>
+          <table><caption>分阶段时延 · ms</caption><thead><tr><th scope="col">阶段</th><th scope="col">P50</th><th scope="col">P95</th><th scope="col">P99</th></tr></thead><tbody id="stageRows"></tbody></table>
+          <p id="deployAP" class="note"></p>
+          <p id="resources" class="note"></p>
+        </div>
+        <div>
+          <table class="modes"><caption id="compareTitle">同模型、同精度对照</caption><thead><tr><th scope="col">选择路径</th><th scope="col">P95 · ms</th><th scope="col">AP</th></tr></thead><tbody id="modeRows"></tbody></table>
+        </div>
+      </div>
+      <p class="note">100 张图的 P99 主要反映最慢的少数样本。分阶段分位数不能直接相加。工作集为进程峰值，独立采样的 GPU 专用显存可能错过瞬时高峰。</p>
+    </details>
+  </section>
+  <section class="panel" id="transfer" aria-labelledby="titleTransfer" hidden>
+    <div class="heading">
+      <div><p class="eyebrow">02　/　迁移对照</p><h2 id="titleTransfer">微调后，哪一类更容易漏检？</h2></div>
+      <span class="stamp">完整划分 · PyTorch GPU FP32</span>
+    </div>
+    <div class="controls">
+      <label>模型<select id="tModel"><option value="nano">YOLOX Nano</option><option value="tiny">YOLOX Tiny</option></select></label>
+      <label>评测划分<select id="split"><option value="indoor">室内留出 · 331 张</option><option value="general">COCO 子集 · 857 张</option></select></label>
+      <label>训练顺序种子<select id="seed"><option>1701</option><option>2903</option><option>4307</option></select></label>
+      <label>置信度阈值<select id="threshold"><option>0.1</option><option selected>0.25</option><option>0.5</option><option>0.75</option></select></label>
+    </div>
+    <div class="tables transferGrid">
+      <figure>
+        <div class="chartHead"><h3>平均精度 <span>0–100 点</span></h3>
+          <div class="legend"><span class="ref">原始</span><span class="chosen">微调</span></div></div>
+        <div id="apBars"></div>
+        <figcaption>每行共用 0–100 刻度，上条为原始权重，下条为微调权重。AP 汇总不同置信度下的表现，调整计数阈值不改变 AP。</figcaption>
+      </figure>
+      <div class="countBox">
+        <div class="chartHead"><h3>固定阈值计数</h3><label>类别<select id="category"><option value="0">人</option><option value="1">椅子</option></select></label></div>
+        <table><caption class="sr">原始与微调后的单类指标</caption><thead><tr><th scope="col">指标</th><th scope="col">原始</th><th scope="col">微调</th><th scope="col">变化</th></tr></thead><tbody id="counts"></tbody></table>
+        <p class="note" id="countNote"></p>
+      </div>
+    </div>
+    <p class="takeaway" role="status" id="transferResult"></p>
+    <details>
+      <summary>查看三个种子与选优规则</summary>
+      <table class="seeds"><caption id="seedTitle"></caption><thead><tr><th scope="col">权重</th><th scope="col">AP</th><th scope="col">人 AP</th><th scope="col">椅子 AP</th></tr></thead><tbody id="seedRows"></tbody></table>
+      <p class="note">每个种子只改变训练样本的顺序。使用 67 张含目标的训练图，仅更新人和椅子的分类末层通道。每轮按开发集 AP 选择最早达到最高分的已更新权重，连续两轮未提升即停止，最多训练六轮。三个种子共用测试图，不能当作三份独立测试集。</p>
+    </details>
+  </section>
+  <section id="films" aria-labelledby="titleFilms">
+    <div class="heading"><div><p class="eyebrow">03　/　案例视频</p><h2 id="titleFilms">从实验记录看取舍</h2></div></div>
+    <div class="films">
+      <figure>
+        <video controls playsinline muted preload="metadata" poster="./media/transfer.png" aria-label="室内迁移实验，无声字幕视频" aria-describedby="capTransfer" src="./media/transfer.mp4"></video>
+        <figcaption id="capTransfer"><a href="./media/transfer.mp4">室内迁移实验 · MP4</a><p>核对两个模型在三个训练种子下的平均评分，再看同一批样本里的漏检与误检如何随回放累积。</p></figcaption>
+      </figure>
+      <figure>
+        <video controls playsinline muted preload="metadata" poster="./media/deploy.png" aria-label="后端与精度对照，无声字幕视频" aria-describedby="capDeploy" src="./media/deploy.mp4"></video>
+        <figcaption id="capDeploy"><a href="./media/deploy.mp4">后端与精度对照 · MP4</a><p>在 Tiny 上切换 PyTorch CPU、ONNX Runtime GPU 和 TensorRT，比较逐张时延、P95 与检测误差。</p></figcaption>
+      </figure>
+    </div>
+  </section>
+  <section class="methods" aria-labelledby="titleMethods">
+    <h2 id="titleMethods">如何解读这些数字</h2>
+    <div>
+      <h3>时间从哪里算起</h3>
+      <p>从内存中的 BGR 图像开始，等比例缩放并补边到 416 × 416，单张同步推理，再解码并做非极大值抑制。计入输入输出复制，排除读盘、图像解码、加载和预热。设备为 i7-14650HX 与 RTX 4060 Laptop GPU。</p>
+      <h3>精度与样本范围</h3>
+      <p>AP 取交并比 0.50 至 0.95 的十档平均，AP50 只用 0.50。计数在同类框间按得分顺序一对一匹配，交并比至少 0.50。部署仅用未微调权重和 100 张同图子集，不能与完整划分直接比较。</p>
+    </div>
+    <div>
+      <h3>哪些差异需要谨慎</h3>
+      <p>FP16 表示模型或输入的数值格式，CPU 可能转换精度，TensorRT 也可能混合计算。TensorRT 使用默认流，可能增加同步开销。时间表示本机这套实现的表现，不代表后端速度上限。</p>
+      <h3>数据与适用边界</h3>
+      <p>室内数据按视频或拍摄日分组，留出 14 组。训练椅子框高度集中在一段视频，同一地点也可能重复出现。COCO 仅取许可编号 4 的验证图。页面只在本地重算预录数值，不传入图像，不连接设备。</p>
+    </div>
+  </section>
+</main>
+<footer><a href="../">返回主页</a><a href="https://github.com/1b-debug/coco2017-scratch-detector">代码、报告与复现说明</a></footer>
+</body>
+</html>
